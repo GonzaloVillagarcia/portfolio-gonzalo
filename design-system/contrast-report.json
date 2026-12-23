@@ -81,10 +81,10 @@
   "fg": "text-on-brand",
   "bg": "washer",
   "fgHex": "#ffffff",
-  "bgHex": "#e0007a",
+  "bgHex": "#db2777",
   "min": 4.5,
-  "use": "Botón \"Ser lavador\"",
-  "ratio": 4.72,
+  "use": "Botones del panel del lavador",
+  "ratio": 4.6,
   "pass": true
  },
  {
@@ -146,11 +146,11 @@
   "mode": "claro",
   "fg": "washer-text",
   "bg": "surface",
-  "fgHex": "#e0007a",
+  "fgHex": "#db2777",
   "bgHex": "#ffffff",
   "min": 4.5,
   "use": "Texto del modo lavador",
-  "ratio": 4.72,
+  "ratio": 4.6,
   "pass": true
  },
  {
@@ -356,10 +356,10 @@
   "fg": "text-on-brand",
   "bg": "washer",
   "fgHex": "#ffffff",
-  "bgHex": "#e0007a",
+  "bgHex": "#db2777",
   "min": 4.5,
-  "use": "Botón \"Ser lavador\"",
-  "ratio": 4.72,
+  "use": "Botones del panel del lavador",
+  "ratio": 4.6,
   "pass": true
  },
  {
@@ -421,11 +421,11 @@
   "mode": "oscuro",
   "fg": "washer-text",
   "bg": "surface",
-  "fgHex": "#ff4da6",
+  "fgHex": "#f472b6",
   "bgHex": "#0f172a",
   "min": 4.5,
   "use": "Texto del modo lavador",
-  "ratio": 5.84,
+  "ratio": 6.74,
   "pass": true
  },
  {

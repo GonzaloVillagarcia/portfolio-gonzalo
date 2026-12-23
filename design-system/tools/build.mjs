@@ -58,7 +58,7 @@ const PAIRS = [
   ['text-on-muted', 'surface-muted', 4.5, 'Chips de filtro inactivos, "Offline"'],
   ['text-on-brand', 'brand', 4.5, 'Botón "Pedir lavado"'],
   ['text-on-brand', 'brand-hover', 4.5, 'Botón principal en hover'],
-  ['text-on-brand', 'washer', 4.5, 'Botón "Ser lavador"'],
+  ['text-on-brand', 'washer', 4.5, 'Botones del panel del lavador'],
   ['text-on-brand', 'danger', 4.5, 'Botón destructivo'],
   ['text-on-brand', 'certified', 4.5, 'Cinta "Certificado"'],
   ['text-on-brand', 'promo', 4.5, 'Etiqueta de descuento'],

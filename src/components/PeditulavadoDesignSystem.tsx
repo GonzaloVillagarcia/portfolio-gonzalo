@@ -57,7 +57,7 @@ const inkOn = (hex: string) => (hex.length > 7 ? '#e5e5e5' : luminance(hex) > 0.
 // Roles principales del sistema
 const ROLES: { token: SemanticName; name: string; use: string }[] = [
     { token: 'brand', name: 'Marca', use: 'Las acciones del cliente: pedir, pagar, aceptar.' },
-    { token: 'washer', name: 'Lavador', use: 'Todo lo que es del lavador. Tono propuesto, a partir del #ff0080 de la app.' },
+    { token: 'washer', name: 'Lavador', use: 'Todo lo que es del lavador. Sus botones, avisos y textos.' },
     { token: 'certified', name: 'Certificado', use: 'Quien hizo el curso de lavado. También identifica las suscripciones.' },
     { token: 'success', name: 'Éxito', use: 'Online, hecho, pagado.' },
     { token: 'rating', name: 'Calificación', use: 'Estrellas y nivel del lavador.' },
@@ -87,13 +87,16 @@ const PALETTE: { name: string; colors: [ref: string, use: string][] }[] = [
         ['blue.50', 'Fondo de avisos informativos'], ['blue.400', 'Texto azul sobre fondo oscuro'], ['blue.500', 'Foco de los campos'],
         ['blue.600', 'Botones del cliente'], ['blue.700', 'Botón con el mouse encima'], ['indigo.700', 'Degradado de suscripción y de confirmar pedido'],
     ] },
-    { name: 'Rosa lavador', colors: [['magenta.500', '"Ser lavador" en la página de inicio']] },
+    { name: 'Rosa lavador', colors: [
+        ['magenta.50', 'Fondo de avisos del lavador'], ['magenta.400', 'Texto rosa en modo oscuro'], ['magenta.500', '"Ser lavador" en la página de inicio'],
+        ['magenta.600', 'Botones del lavador'], ['magenta.700', 'Botón con el mouse encima'],
+    ] },
     { name: 'Violeta', colors: [
         ['violet.50', 'Fondo de avisos de suscripción'], ['violet.400', 'Borde del lavador certificado'], ['violet.600', 'Cinta de certificado'],
-        ['violet.700', 'Texto de certificado y de suscripción'], ['fuchsia.500', 'Final del degradado de certificado'],
+        ['violet.700', 'Texto de certificado y de suscripción'], ['fuchsia.500', 'Lavador en modo Online y degradado de certificado'],
     ] },
     { name: 'Verde', colors: [
-        ['emerald.50', 'Fondo de confirmaciones'], ['emerald.400', 'Texto de éxito en modo oscuro'], ['emerald.500', 'Lavador online y pasos hechos'],
+        ['emerald.50', 'Fondo de confirmaciones'], ['emerald.400', 'Texto de éxito en modo oscuro'], ['emerald.500', 'Lavador disponible en el mapa y pasos hechos'],
         ['emerald.600', 'Botones de confirmación'], ['emerald.700', 'Texto de éxito en modo claro'],
     ] },
     { name: 'Ámbar', colors: [['amber.50', 'Fondo de alertas'], ['amber.400', 'Estrellas'], ['amber.500', 'Alertas y pagos pendientes'], ['amber.700', 'Texto de alertas']] },
@@ -101,10 +104,6 @@ const PALETTE: { name: string; colors: [ref: string, use: string][] }[] = [
         ['red.50', 'Fondo de errores'], ['red.400', 'Borde de un campo con error'], ['red.600', 'Cancelar y eliminar'],
         ['red.700', 'Botón rojo con el mouse encima'], ['rose.600', 'Etiqueta de descuento'],
     ] },
-];
-// Tonos que no están en la app: los propongo para que el rosa cumpla contraste
-const PROPOSED: [ref: string, use: string][] = [
-    ['magenta.50', 'Fondo suave'], ['magenta.400', 'Texto en modo oscuro'], ['magenta.600', 'Botones con texto blanco'], ['magenta.700', 'Botón con el mouse encima'],
 ];
 const MEDALS: { name: string; level: string }[] = [{ name: '🥇 Oro', level: 'gold' }, { name: '🥈 Plata', level: 'silver' }, { name: '🥉 Bronce', level: 'bronze' }];
 const primitive = (ref: string) => {
@@ -563,20 +562,13 @@ export default function PeditulavadoDesignSystem() {
                                         {MEDALS.map((m) => <span key={m.level} className={`level ${m.level}`}>{m.name}</span>)}
                                     </div>
                                 </div>
-                                <div className="rounded-2xl border border-neutral-800 p-5">
-                                    <h5 className="mb-2 text-neutral-100" style={{ fontFamily: LEXEND, fontWeight: 500 }}>Ajustes propuestos</h5>
-                                    <p className="text-sm text-neutral-400 font-light leading-relaxed mb-4 max-w-2xl">
-                                        Estos tonos todavía no están en la app. Hoy el lado del lavador mezcla varios rosas y fucsias, y el blanco sobre #ff0080 no llega a AA. Propongo unificarlos en esta escala.
-                                    </p>
-                                    <Swatches colors={PROPOSED} />
-                                </div>
                             </div>
                         </More>
                     </div>
 
                     {/* Contraste */}
                     <SubHead title="Contraste que se lee">
-                        Cada combinación que usa la interfaz, medida contra WCAG AA: 4.5:1 para texto y 3:1 para bordes y componentes. Se verifica sola cada vez que cambia un token.
+                        Las combinaciones principales de la interfaz, medidas contra WCAG AA: 4.5:1 para texto y 3:1 para bordes y componentes. Se verifica sola cada vez que cambia un token.
                     </SubHead>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">{pairs.slice(0, 5).map(contrastTile)}</div>
                     <div className="mb-16 md:mb-20">

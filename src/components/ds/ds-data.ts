@@ -100,11 +100,11 @@ export const DS = {
   "magenta": [
    [
     "50",
-    "#fff0f7"
+    "#fdf2f8"
    ],
    [
     "400",
-    "#ff4da6"
+    "#f472b6"
    ],
    [
     "500",
@@ -112,11 +112,11 @@ export const DS = {
    ],
    [
     "600",
-    "#e0007a"
+    "#db2777"
    ],
    [
     "700",
-    "#b30062"
+    "#be185d"
    ]
   ],
   "fuchsia": [
@@ -436,25 +436,25 @@ export const DS = {
    "refOscuro": "blue.400"
   },
   "washer": {
-   "claro": "#e0007a",
-   "oscuro": "#e0007a",
+   "claro": "#db2777",
+   "oscuro": "#db2777",
    "refClaro": "magenta.600",
    "refOscuro": "magenta.600"
   },
   "washer-hover": {
-   "claro": "#b30062",
-   "oscuro": "#ff0080",
+   "claro": "#be185d",
+   "oscuro": "#be185d",
    "refClaro": "magenta.700",
-   "refOscuro": "magenta.500"
+   "refOscuro": "magenta.700"
   },
   "washer-text": {
-   "claro": "#e0007a",
-   "oscuro": "#ff4da6",
+   "claro": "#db2777",
+   "oscuro": "#f472b6",
    "refClaro": "magenta.600",
    "refOscuro": "magenta.400"
   },
   "washer-subtle": {
-   "claro": "#fff0f7",
+   "claro": "#fdf2f8",
    "oscuro": "#ff008033",
    "refClaro": "magenta.50",
    "refOscuro": "alpha.magenta-20"
@@ -904,10 +904,10 @@ export const DS = {
    "fg": "text-on-brand",
    "bg": "washer",
    "fgHex": "#ffffff",
-   "bgHex": "#e0007a",
-   "ratio": 4.72,
+   "bgHex": "#db2777",
+   "ratio": 4.6,
    "min": 4.5,
-   "use": "Botón \"Ser lavador\""
+   "use": "Botones del panel del lavador"
   },
   {
    "mode": "claro",
@@ -963,9 +963,9 @@ export const DS = {
    "mode": "claro",
    "fg": "washer-text",
    "bg": "surface",
-   "fgHex": "#e0007a",
+   "fgHex": "#db2777",
    "bgHex": "#ffffff",
-   "ratio": 4.72,
+   "ratio": 4.6,
    "min": 4.5,
    "use": "Texto del modo lavador"
   },
@@ -1154,10 +1154,10 @@ export const DS = {
    "fg": "text-on-brand",
    "bg": "washer",
    "fgHex": "#ffffff",
-   "bgHex": "#e0007a",
-   "ratio": 4.72,
+   "bgHex": "#db2777",
+   "ratio": 4.6,
    "min": 4.5,
-   "use": "Botón \"Ser lavador\""
+   "use": "Botones del panel del lavador"
   },
   {
    "mode": "oscuro",
@@ -1213,9 +1213,9 @@ export const DS = {
    "mode": "oscuro",
    "fg": "washer-text",
    "bg": "surface",
-   "fgHex": "#ff4da6",
+   "fgHex": "#f472b6",
    "bgHex": "#0f172a",
-   "ratio": 5.84,
+   "ratio": 6.74,
    "min": 4.5,
    "use": "Texto del modo lavador"
   },
