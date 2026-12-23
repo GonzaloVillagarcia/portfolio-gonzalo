@@ -57,8 +57,8 @@ const inkOn = (hex: string) => (hex.length > 7 ? '#e5e5e5' : luminance(hex) > 0.
 // Roles principales del sistema
 const ROLES: { token: SemanticName; name: string; use: string }[] = [
     { token: 'brand', name: 'Marca', use: 'Las acciones del cliente: pedir, pagar, aceptar.' },
-    { token: 'washer', name: 'Lavador', use: 'Todo lo que es del lavador: sumarse y ponerse online.' },
-    { token: 'certified', name: 'Certificado', use: 'Reservado para quien hizo el curso de lavado.' },
+    { token: 'washer', name: 'Lavador', use: 'Todo lo que es del lavador. Tono propuesto, a partir del #ff0080 de la app.' },
+    { token: 'certified', name: 'Certificado', use: 'Quien hizo el curso de lavado. También identifica las suscripciones.' },
     { token: 'success', name: 'Éxito', use: 'Online, hecho, pagado.' },
     { token: 'rating', name: 'Calificación', use: 'Estrellas y nivel del lavador.' },
     { token: 'surface-chrome', name: 'Fondo de marca', use: 'Header, barra inferior y ubicación. Oscuro en los dos modos.' },
@@ -75,17 +75,53 @@ const GROUPS: { title: string; tokens: SemanticName[] }[] = [
 ];
 
 // Nombres en español para mostrar; el nombre del token queda chico, como código
-const GROUP_ES: Record<string, string> = {
-    neutral: 'Grises', navy: 'Azul noche', blue: 'Azul', indigo: 'Índigo', magenta: 'Rosa lavador', fuchsia: 'Fucsia', violet: 'Violeta',
-    emerald: 'Verde', amber: 'Ámbar', orange: 'Naranja', red: 'Rojo', rose: 'Rosa', alpha: 'Transparencias',
-};
-const ALPHA_ES: Record<string, string> = {
-    'white-5': 'Blanco 5%', 'white-10': 'Blanco 10%', 'white-60': 'Blanco 60%', 'black-50': 'Negro 50%', 'black-60': 'Negro 60%',
-    'blue-20': 'Azul 20%', 'magenta-20': 'Rosa 20%', 'emerald-15': 'Verde 15%', 'amber-15': 'Ámbar 15%', 'red-15': 'Rojo 15%', 'violet-20': 'Violeta 20%',
-    'shadow-sm': 'Sombra baja', 'shadow-md': 'Sombra media', 'shadow-lg': 'Sombra alta', 'glow-brand': 'Brillo azul', 'glow-washer': 'Brillo rosa', 'glow-certified': 'Brillo violeta',
-};
+// Colores base que cumplen un rol, con el uso verificado en el código de la app
+const PALETTE: { name: string; colors: [ref: string, use: string][] }[] = [
+    { name: 'Grises', colors: [
+        ['neutral.0', 'Tarjetas y texto sobre botones'], ['neutral.50', 'Fondo en modo claro'], ['neutral.100', 'Superficies apagadas'],
+        ['neutral.200', 'Bordes'], ['neutral.400', 'Texto secundario en modo oscuro'], ['neutral.500', 'Texto secundario en modo claro'],
+        ['neutral.600', 'Texto sobre superficies apagadas'], ['neutral.800', 'Superficies apagadas en modo oscuro'], ['neutral.900', 'Texto principal y tarjetas en modo oscuro'],
+    ] },
+    { name: 'Azul noche', colors: [['navy.950', 'Encabezado, barra inferior y fondo oscuro'], ['navy.900', 'Menús sobre el fondo oscuro']] },
+    { name: 'Azul', colors: [
+        ['blue.50', 'Fondo de avisos informativos'], ['blue.400', 'Texto azul sobre fondo oscuro'], ['blue.500', 'Foco de los campos'],
+        ['blue.600', 'Botones del cliente'], ['blue.700', 'Botón con el mouse encima'], ['indigo.700', 'Degradado de suscripción y de confirmar pedido'],
+    ] },
+    { name: 'Rosa lavador', colors: [['magenta.500', '"Ser lavador" en la página de inicio']] },
+    { name: 'Violeta', colors: [
+        ['violet.50', 'Fondo de avisos de suscripción'], ['violet.400', 'Borde del lavador certificado'], ['violet.600', 'Cinta de certificado'],
+        ['violet.700', 'Texto de certificado y de suscripción'], ['fuchsia.500', 'Final del degradado de certificado'],
+    ] },
+    { name: 'Verde', colors: [
+        ['emerald.50', 'Fondo de confirmaciones'], ['emerald.400', 'Texto de éxito en modo oscuro'], ['emerald.500', 'Lavador online y pasos hechos'],
+        ['emerald.600', 'Botones de confirmación'], ['emerald.700', 'Texto de éxito en modo claro'],
+    ] },
+    { name: 'Ámbar', colors: [['amber.50', 'Fondo de alertas'], ['amber.400', 'Estrellas'], ['amber.500', 'Alertas y pagos pendientes'], ['amber.700', 'Texto de alertas']] },
+    { name: 'Rojo', colors: [
+        ['red.50', 'Fondo de errores'], ['red.400', 'Borde de un campo con error'], ['red.600', 'Cancelar y eliminar'],
+        ['red.700', 'Botón rojo con el mouse encima'], ['rose.600', 'Etiqueta de descuento'],
+    ] },
+];
 // Tonos que no están en la app: los propongo para que el rosa cumpla contraste
-const PROPOSED = new Set(['magenta.50', 'magenta.400', 'magenta.600', 'magenta.700']);
+const PROPOSED: [ref: string, use: string][] = [
+    ['magenta.50', 'Fondo suave'], ['magenta.400', 'Texto en modo oscuro'], ['magenta.600', 'Botones con texto blanco'], ['magenta.700', 'Botón con el mouse encima'],
+];
+const MEDALS: { name: string; level: string }[] = [{ name: '🥇 Oro', level: 'gold' }, { name: '🥈 Plata', level: 'silver' }, { name: '🥉 Bronce', level: 'bronze' }];
+const primitive = (ref: string) => {
+    const [group, step] = ref.split('.');
+    const steps = (DS.primitives as unknown as Record<string, string[][]>)[group] ?? [];
+    return steps.find(([s]) => s === step)?.[1] ?? 'transparent';
+};
+const Swatches = ({ colors }: { colors: [string, string][] }) => (
+    <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
+        {colors.map(([ref, use]) => (
+            <li key={ref} className="flex items-center gap-3 min-w-0">
+                <span aria-hidden="true" className="shrink-0 w-11 h-11 rounded-lg border border-white/10" style={{ background: primitive(ref) }} />
+                <span className="min-w-0 text-sm text-neutral-200 leading-snug">{use}<span className="block text-xs text-neutral-400">{primitive(ref)}</span></span>
+            </li>
+        ))}
+    </ul>
+);
 const TEXT_ES: Record<string, string> = {
     display: 'Titular', 'title-xl': 'Título muy grande', 'title-lg': 'Título grande', 'title-md': 'Título mediano', 'title-sm': 'Título chico',
     body: 'Texto', 'body-sm': 'Texto chico', label: 'Etiqueta', 'label-sm': 'Etiqueta chica', caption: 'Nota', overline: 'Sobretítulo',
@@ -182,7 +218,7 @@ function Anatomy() {
         },
         {
             token: 'certified',
-            title: 'Certificado', note: 'El violeta queda reservado para quien hizo el curso.',
+            title: 'Certificado', note: 'El violeta distingue a quien hizo el curso.',
             el: (
                 <div className="wcard certified" style={{ width: '100%' }}>
                     <div className="ribbon">Certificado</div>
@@ -512,24 +548,28 @@ export default function PeditulavadoDesignSystem() {
                                 ))}
                             </div>
                         </More>
-                        <More label="Ver las escalas de color completas">
-                            <div className="space-y-2">
-                                <p className="text-sm text-neutral-400 font-light leading-relaxed mb-4 max-w-2xl">
-                                    Todos salen de los colores que usa la app hoy. Los marcados con un punto son ajustes que propongo: tonos del rosa de lavador para que el texto blanco cumpla AA.
-                                </p>
-                                {Object.entries(DS.primitives).map(([g, steps]) => (
-                                    <div key={g} className="grid grid-cols-[96px_1fr] gap-3 items-center">
-                                        <span className="text-xs text-neutral-400 leading-tight">{GROUP_ES[g] ?? g}<code className="block mt-0.5 text-[10px] text-neutral-600 bg-transparent p-0">{g}</code></span>
-                                        <div className="flex flex-wrap gap-1">
-                                            {steps.map(([step, value]) => (
-                                                <span key={step} title={`${g}/${step} ${value}`} className={`relative ${g === 'alpha' ? 'w-[4.5rem]' : 'w-12'} h-10 rounded-md border border-white/5 flex items-end p-1 text-[10px] leading-tight`} style={{ background: value, color: inkOn(value) }}>
-                                                    {g === 'alpha' ? ALPHA_ES[step] ?? step : step}
-                                                    {PROPOSED.has(`${g}.${step}`) && <span aria-label="propuesto" className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-current" />}
-                                                </span>
-                                            ))}
-                                        </div>
+                        <More label="Ver los colores base y dónde se usan">
+                            <div className="space-y-8">
+                                {PALETTE.map((g) => (
+                                    <div key={g.name}>
+                                        <h5 className="mb-3 text-neutral-100" style={{ fontFamily: LEXEND, fontWeight: 500 }}>{g.name}</h5>
+                                        <Swatches colors={g.colors} />
                                     </div>
                                 ))}
+                                <div>
+                                    <h5 className="mb-3 text-neutral-100" style={{ fontFamily: LEXEND, fontWeight: 500 }}>Medallas</h5>
+                                    <p className="text-sm text-neutral-400 font-light leading-relaxed mb-3 max-w-2xl">Cada nivel del lavador tiene su degradado metálico.</p>
+                                    <div className="ds-embed flex flex-wrap gap-2" data-mode={mode} style={{ background: 'transparent' }}>
+                                        {MEDALS.map((m) => <span key={m.level} className={`level ${m.level}`}>{m.name}</span>)}
+                                    </div>
+                                </div>
+                                <div className="rounded-2xl border border-neutral-800 p-5">
+                                    <h5 className="mb-2 text-neutral-100" style={{ fontFamily: LEXEND, fontWeight: 500 }}>Ajustes propuestos</h5>
+                                    <p className="text-sm text-neutral-400 font-light leading-relaxed mb-4 max-w-2xl">
+                                        Estos tonos todavía no están en la app. Hoy el lado del lavador mezcla varios rosas y fucsias, y el blanco sobre #ff0080 no llega a AA. Propongo unificarlos en esta escala.
+                                    </p>
+                                    <Swatches colors={PROPOSED} />
+                                </div>
                             </div>
                         </More>
                     </div>

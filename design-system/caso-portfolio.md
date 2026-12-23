@@ -19,7 +19,7 @@ Cuando medí el código encontré 761 clases de color distintas, 36 tamaños de 
 
 - **El azul de marca es el que se ve.** El token de shadcn decía un azul y la interfaz usaba otro. Me quedé con el de la pantalla.
 - **Un solo rosa para el lavador.** "Ser lavador" usaba #FF0080 en la landing y fucsia en el panel del lavador. Los unifiqué en una escala y oscurecí apenas el tono de los botones para que el texto blanco se lea (de 3.77:1 a 4.72:1).
-- **"Certificado" y "verificado" son cosas distintas.** Todos los lavadores están verificados (DNI, selfie y antecedentes); certificado es el que hizo el curso. El violeta queda reservado solo para eso.
+- **"Certificado" y "verificado" son cosas distintas.** Todos los lavadores están verificados (DNI, selfie y antecedentes); certificado es el que hizo el curso. El violeta marca la certificación y, con otra etiqueta, las suscripciones.
 - **Nada por debajo de 10 px.** Las etiquetas de 7 y 8 px pasan a 10 px, siempre en mayúsculas.
 - **Nombres por función, no por color.** Los componentes usan `text-secondary` o `success`, no `slate-500` o `emerald-600`. Así el modo oscuro es cambiar un valor, no reescribir pantallas.
 
