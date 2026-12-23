@@ -202,7 +202,7 @@ function CaseTabs({ active, onSelect }: { active: TabId; onSelect: (id: TabId) =
                         role="tab"
                         aria-selected={active === t.id}
                         onClick={() => onSelect(t.id)}
-                        className={`flex-1 md:flex-none px-2 md:px-5 py-2.5 rounded-full text-[10px] md:text-xs tracking-[0.08em] md:tracking-[0.15em] whitespace-nowrap uppercase font-medium transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-[#9FD592] ${
+                        className={`flex-1 md:flex-none px-2 max-[359px]:px-1 md:px-5 py-2.5 rounded-full text-[10px] md:text-xs tracking-[0.08em] max-[359px]:tracking-[0.02em] md:tracking-[0.15em] whitespace-nowrap uppercase font-medium transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-[#9FD592] ${
                             active === t.id ? 'bg-[#9FD592] text-[#0a0a0a]' : 'text-neutral-400 hover:text-neutral-100 hover:bg-neutral-900'
                         }`}
                     >

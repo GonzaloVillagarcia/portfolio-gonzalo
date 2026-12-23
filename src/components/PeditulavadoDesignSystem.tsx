@@ -52,7 +52,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 function Surface({ mode = 'claro', children }: { mode?: 'claro' | 'oscuro'; children: ReactNode }) {
     return (
         <div className="ds-embed" data-mode={mode} style={{ background: 'var(--bg)', color: 'var(--text-primary)', fontFamily: LEXEND }}>
-            <div className="min-h-52 md:min-h-64 px-5 py-10 lg:[zoom:1.2] lg:min-h-[13.5rem] flex flex-wrap items-center justify-center gap-4">{children}</div>
+            <div className="min-h-52 md:min-h-64 px-5 max-[374px]:px-3 py-10 xl:[zoom:1.2] xl:min-h-[13.5rem] flex flex-wrap items-center justify-center gap-4">{children}</div>
         </div>
     );
 }
@@ -96,8 +96,8 @@ export default function PeditulavadoDesignSystem() {
             <div aria-hidden dangerouslySetInnerHTML={{ __html: sprite }} />
 
             {/* Apertura */}
-            <section className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-                <h2 className="text-4xl md:text-6xl font-light tracking-tight text-neutral-100 leading-[1.08]">
+            <section className="grid grid-cols-1 min-[700px]:grid-cols-2 gap-12 lg:gap-20 items-center">
+                <h2 className="text-4xl lg:text-5xl xl:text-6xl font-light tracking-tight text-neutral-100 leading-[1.08]">
                     Un mismo sistema para quien pide y para quien lava.
                 </h2>
                 <div className="rounded-3xl overflow-hidden bg-[#f8fafc] aspect-[750/800]">
@@ -154,7 +154,7 @@ export default function PeditulavadoDesignSystem() {
                     </Piece>
                     <Piece label="Estados del pedido" wide>
                         <Surface>
-                            <div className="steps" style={{ maxWidth: 640 }}>
+                            <div className="steps max-[374px]:[&_.c]:!w-9 max-[374px]:[&_.c]:!h-9 max-[374px]:[&_span]:!text-[8px] max-[374px]:!gap-0.5" style={{ maxWidth: 640 }}>
                                 {STEPS.map(([label, icon, state]) => (
                                     <div key={label} className={`step ${state}`}><span className="c"><Ic id={icon} size={18} /></span><span>{label}</span></div>
                                 ))}
