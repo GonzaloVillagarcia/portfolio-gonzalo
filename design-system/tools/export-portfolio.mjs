@@ -2,6 +2,7 @@
 //   node design-system/tools/export-portfolio.mjs
 // Genera:
 //   src/components/ds/ds-embed.html  → componentes y pantallas del style guide
+//   src/components/ds/ds-sprite.html → íconos que usa la pestaña del portfolio
 //   src/components/ds/ds-data.ts     → tokens y contraste para los fundamentos (React)
 //   src/components/ds/ds-embed.css   → estilos del style guide con alcance .ds-embed
 //   public/design-system/            → imágenes que usa (logo, Mercado Pago, captura de referencia)
@@ -184,6 +185,7 @@ const out = `<!-- Generado por design-system/tools/export-portfolio.mjs desde st
 
 const outDir = join(repo, 'src', 'components', 'ds');
 mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, 'ds-sprite.html'), sprite + '\n');
 writeFileSync(join(outDir, 'ds-embed.html'), out);
 writeFileSync(join(outDir, 'ds-embed.css'), css);
 writeFileSync(join(outDir, 'ds-data.ts'), `// Generado por design-system/tools/export-portfolio.mjs desde tokens.json — no editar a mano\nexport const DS = ${JSON.stringify(data, null, 1)} as const;\n`);
