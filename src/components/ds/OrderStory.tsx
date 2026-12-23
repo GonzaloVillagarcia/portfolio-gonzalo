@@ -2,8 +2,8 @@ import { motion, useMotionValueEvent, useReducedMotion, useTransform, type Motio
 import { useRef } from 'react';
 import { usePinProgress } from '../../lib/scroll';
 import OrderFilm from './OrderFilm';
-import { Avatar, Car } from './OrderParts';
-import { FOAM, FONT, PHASES, ROUTE } from './orderPhases';
+import { Avatar, WashScene } from './OrderParts';
+import { FONT, PHASES, ROUTE } from './orderPhases';
 import sprite from './ds-sprite.html?raw';
 
 // El mismo pedido de OrderFilm, pero cada cuadro depende del scroll: avanza y retrocede con la rueda.
@@ -83,18 +83,6 @@ function Pay({ p }: P) {
     );
 }
 
-function Bubble({ p, i, x, y, r }: P & { i: number; x: number; y: number; r: number }) {
-    const grow = useTransform(p, at(4, 0.3 + i * 0.02, 0.42 + i * 0.02), [0, r]);
-    const slide = useTransform(p, at(4, 0.72 + i * 0.01, 0.92 + i * 0.01), [0, 96]);
-    const opacity = useTransform(p, at(4, 0.78 + i * 0.01, 0.92 + i * 0.01), [1, 0]);
-    return <motion.g style={{ y: slide, opacity }}><motion.circle cx={x} cy={y} r={grow} fill="#eff6ff" /></motion.g>;
-}
-function Drop({ p, x, i }: P & { x: number; i: number }) {
-    const from = 0.62 + (i % 3) * 0.05;
-    const y = useTransform(p, at(4, from, from + 0.2), [0, 130]);
-    const opacity = useTransform(p, [...at(4, from, from + 0.04), ...at(4, from + 0.14, from + 0.2)], [0, 1, 1, 0]);
-    return <motion.g style={{ y, opacity }}><path d={`M${x} -190 v22`} stroke="#60a5fa" strokeWidth={6} strokeLinecap="round" /></motion.g>;
-}
 function Star({ p, x, y, i }: P & { x: number; y: number; i: number }) {
     const range = at(5, 0.05 + i * 0.12, 0.3 + i * 0.12);
     const scale = useTransform(p, range, [0, 1]);
@@ -102,12 +90,10 @@ function Star({ p, x, y, i }: P & { x: number; y: number; i: number }) {
     return <g transform={`translate(${x} ${y})`}><motion.path d="M0 -22 C2 -6 6 -2 22 0 C6 2 2 6 0 22 C-2 6 -6 2 -22 0 C-6 -2 -2 -6 0 -22 Z" fill="#fbbf24" style={{ scale, rotate }} /></g>;
 }
 function Wash({ p }: P) {
-    const x = useTransform(p, at(4, -0.02, 0.28), [-560, 0]);
+    const t = useTransform(p, at(4, 0, 1), [0, 1]);
     return (
         <g transform="translate(320 250)">
-            <motion.g style={{ x }}><Car /></motion.g>
-            {FOAM.map(([bx, by, r], i) => <Bubble key={i} p={p} i={i} x={bx} y={by} r={r} />)}
-            {[-130, -80, -30, 20, 70, 120].map((dx, i) => <Drop key={dx} p={p} x={dx} i={i} />)}
+            <WashScene t={t} />
             {[[-168, -70], [150, -96], [0, -120]].map(([sx, sy], i) => <Star key={sx} p={p} x={sx} y={sy} i={i} />)}
         </g>
     );
@@ -140,7 +126,7 @@ function Story() {
         <section ref={track} aria-label="Un pedido de principio a fin" className="relative w-full max-w-7xl mb-24 md:mb-40" style={{ height: 'calc(var(--svh) * 5)' }}>
             <ol className="sr-only">{TEXTS.map((f) => <li key={f.title}>{f.title}. {f.text}</li>)}</ol>
             <div ref={pin} aria-hidden className="sticky top-0 pt-36 pb-8 flex flex-col justify-center lg:grid lg:grid-cols-[1.4fr_1fr] lg:items-center gap-6 lg:gap-16" style={{ height: 'var(--svh)' }}>
-                <svg viewBox="0 0 640 460" className="w-full min-h-0 max-h-[52vh] lg:max-h-none">
+                <svg viewBox="0 0 640 460" className="w-full min-h-0 max-h-[52vh] lg:max-h-none" style={{ maskImage: 'linear-gradient(to right, #000 90%, transparent)' }}>
                     <Waiting p={p} /><Route p={p} /><Pin p={p} /><Pay p={p} /><Wash p={p} />
                 </svg>
                 <div style={{ fontFamily: FONT }}>

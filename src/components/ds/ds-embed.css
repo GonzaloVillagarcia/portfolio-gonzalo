@@ -410,8 +410,8 @@
   .ds-embed .wcard .name .ic { width: 14px; height: 14px; color: var(--p-blue-500); }
   .ds-embed .wcard .dist { display: flex; align-items: center; gap: 4px; font: 700 10px var(--font); letter-spacing: .05em; text-transform: uppercase; color: var(--text-secondary); }
   .ds-embed .wcard .dist .ic { width: 10px; height: 10px; color: var(--p-rose-600); }
-  .ds-embed .wcard .course { display: flex; align-items: center; gap: 4px; font: 700 12px var(--font); color: var(--certified-text); margin-top: 4px; }
-  .ds-embed .wcard .course .ic { width: 12px; height: 12px; }
+  .ds-embed .wcard .course { display: flex; align-items: center; gap: 4px; font: 700 10px var(--font); color: var(--certified-text); margin-top: 4px; white-space: nowrap; }
+  .ds-embed .wcard .course .ic { width: 10px; height: 10px; }
   .ds-embed .wcard .side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   .ds-embed .wcard .off { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; background: var(--surface-muted); padding: 6px 10px; border-radius: 10px; }
   .ds-embed .wcard .off b { font: 700 10px var(--font); letter-spacing: .15em; text-transform: uppercase; color: var(--text-on-muted); }
@@ -420,8 +420,8 @@
   .ds-embed .wcard.offline .av .img { opacity: .7; }
   .ds-embed .wcard.certified { border-color: var(--certified-border); box-shadow: 0 0 0 2px var(--certified-subtle), var(--shadow-glow-certified); }
   .ds-embed .wcard.certified .av .img { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--certified-border); }
-  .ds-embed .wcard.certified .side { margin-right: 44px; }
-  .ds-embed .ribbon { position: absolute; top: 15px; right: -34px; transform: rotate(35deg); background: linear-gradient(90deg, var(--certified), var(--certified-end)); color: #fff; font: 900 10px var(--font); letter-spacing: .15em; text-transform: uppercase; padding: 2px 34px; box-shadow: var(--shadow-sm); }
+  .ds-embed .wcard.certified .side { margin-right: 24px; }
+  .ds-embed .ribbon { position: absolute; top: 14px; right: -34px; transform: rotate(35deg); background: linear-gradient(90deg, var(--certified), var(--certified-end)); color: #fff; font: 900 7px/1.5 var(--font); letter-spacing: .1em; text-transform: uppercase; padding: 2px 36px; white-space: nowrap; box-shadow: var(--shadow-sm); }
 
   /* Pins del mapa */
   .ds-embed .mpin { display: flex; flex-direction: column; align-items: center; gap: 4px; }

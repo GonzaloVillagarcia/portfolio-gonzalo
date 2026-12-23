@@ -1,7 +1,7 @@
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Avatar, Car } from './OrderParts';
-import { FOAM, FONT, PHASES, ROUTE, STEP_ICONS, type Scene } from './orderPhases';
+import { Avatar, Car, WashScene } from './OrderParts';
+import { FONT, PHASES, ROUTE, STEP_ICONS, type Scene } from './orderPhases';
 
 const OUT = [0.16, 1, 0.3, 1] as const;
 
@@ -73,17 +73,12 @@ function Pay() {
 }
 
 function Wash() {
-    return (
-        <g transform="translate(320 250)">
-            <motion.g initial={{ x: -520 }} animate={{ x: 0 }} transition={{ duration: 0.8, ease: OUT }}><Car /></motion.g>
-            {FOAM.map(([x, y, r], i) => (
-                <motion.circle key={i} cx={x} cy={y} r={r} fill="#eff6ff" initial={{ scale: 0 }} animate={{ scale: [0, 1.1, 1, 1.06, 0], y: [0, 0, 0, 0, 90], opacity: [1, 1, 1, 1, 0] }} transition={{ delay: 0.7 + i * 0.07, duration: 2.1, times: [0, 0.18, 0.28, 0.66, 1], ease: 'easeInOut' }} />
-            ))}
-            {[-130, -80, -30, 20, 70, 120].map((x, i) => (
-                <motion.path key={x} d={`M${x} -190 v22`} stroke="#60a5fa" strokeWidth={6} strokeLinecap="round" initial={{ y: 0, opacity: 0 }} animate={{ y: 120, opacity: [0, 1, 0] }} transition={{ delay: 1.7 + (i % 3) * 0.12, duration: 0.5, repeat: 2, ease: 'easeIn' }} />
-            ))}
-        </g>
-    );
+    const t = useMotionValue(0);
+    useEffect(() => {
+        const c = animate(t, 1, { duration: 4.2, ease: 'linear' });
+        return () => c.stop();
+    }, [t]);
+    return <g transform="translate(320 250)"><WashScene t={t} /></g>;
 }
 
 function Done() {
