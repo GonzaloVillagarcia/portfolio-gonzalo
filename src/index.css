@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Alto de una pantalla, corregido por el zoom de más abajo. Lo usan las escenas de scroll. */
+html { --svh: 100svh; }
+
 body {
   background-color: #0a0a0a;
 }
@@ -7,17 +10,22 @@ body {
    así el diseño se ve como en 2K/Full HD en vez de quedar chico y perdido en el centro.
    Con zoom, las alturas en vh se multiplican: por eso se dividen por el mismo factor. */
 @media (min-width: 2400px) {
-  html { zoom: 1.25; }
+  html { zoom: 1.25; --svh: calc(100svh / 1.25); }
   html .min-h-screen, html .sv { min-height: calc(100vh / 1.25); }
   html .sv .hero { height: calc(100svh / 1.25); min-height: 0; }
 }
 @media (min-width: 2800px) {
-  html { zoom: 1.5; }
+  html { zoom: 1.5; --svh: calc(100svh / 1.5); }
   html .min-h-screen, html .sv { min-height: calc(100vh / 1.5); }
   html .sv .hero { height: calc(100svh / 1.5); min-height: 0; }
 }
 @media (min-width: 3400px) {
-  html { zoom: 2; }
+  html { zoom: 2; --svh: calc(100svh / 2); }
   html .min-h-screen, html .sv { min-height: calc(100vh / 2); }
   html .sv .hero { height: calc(100svh / 2); }
 }
+
+/* Entrada del título de la portada */
+@keyframes hero-rise { from { transform: translateY(110%); } }
+.hero-rise { animation: hero-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .hero-rise { animation: none; } }

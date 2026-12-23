@@ -1,6 +1,7 @@
-import { motion, useScroll, useTransform, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { motion, useScroll, useTransform, useMotionValue, useReducedMotion, useSpring, AnimatePresence, type MotionValue } from 'framer-motion';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { scrollToProgress, useDesktopScenes, usePinProgress } from '../lib/scroll';
 
 const CONTACT_EMAIL = 'gonzaloevillagarcia@gmail.com';
 const CV_URL = '/cv-gonzalo-villagarcia.pdf';
@@ -104,79 +105,206 @@ const FEATURED_STATS = [
     { value: 'En TV local', label: 'El Show del Lagarto' },
 ];
 
-function FeaturedProject() {
+function FeaturedText() {
     return (
-        <section id="destacado" className="max-w-7xl w-full scroll-mt-28 pb-24 md:pb-40 relative z-10">
-            <motion.span
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                className="block text-neutral-500 text-xs tracking-[0.2em] uppercase font-medium mb-8"
-            >
-                Proyecto destacado
-            </motion.span>
+        <>
+            <span className="inline-block border border-[#9FD592]/30 text-[#9FD592] text-[10px] tracking-[0.15em] uppercase px-3 py-1 rounded-full mb-6 font-bold bg-[#9FD592]/10">
+                Proyecto propio · Founder & Product Designer
+            </span>
+            <h3 className="text-5xl md:text-7xl font-light tracking-tighter leading-[0.95] text-white mb-6">
+                Pedí tu <span className="text-[#9FD592] font-medium">lavado</span>
+            </h3>
+            <p className="text-base md:text-lg text-neutral-300 font-light leading-relaxed mb-10 max-w-md">
+                Diseñé y lancé una plataforma on-demand de lavado de autos a domicilio, de la idea a producción.
+            </p>
 
-            <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.8 }}
-                className="relative rounded-3xl border border-[#9FD592]/15 bg-gradient-to-br from-[#9FD592]/[0.07] via-neutral-950 to-[#0a0a0a] p-6 md:p-12 xl:p-16 overflow-hidden"
-            >
-                <div className="absolute -top-40 -right-40 w-[500px] h-[500px] bg-[#9FD592]/10 rounded-full blur-[150px] pointer-events-none"></div>
-
-                <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                    <div className="lg:col-span-6 order-2 lg:order-1">
-                        <span className="inline-block border border-[#9FD592]/30 text-[#9FD592] text-[10px] tracking-[0.15em] uppercase px-3 py-1 rounded-full mb-6 font-bold bg-[#9FD592]/10">
-                            Proyecto propio · Founder & Product Designer
+            <div className="grid grid-cols-3 gap-4 sm:flex sm:justify-between sm:gap-6 border-t border-neutral-800 pt-8 mb-10">
+                {FEATURED_STATS.map((stat) => (
+                    <div key={stat.value}>
+                        <span className="block text-xl sm:text-3xl lg:text-[1.75rem] xl:text-[2rem] font-light tracking-tight leading-none text-[#9FD592] mb-2 sm:whitespace-nowrap">
+                            {stat.value}
                         </span>
-                        <h3 className="text-5xl md:text-7xl font-light tracking-tighter leading-[0.95] text-white mb-6">
-                            Pedí tu <span className="text-[#9FD592] font-medium">lavado</span>
-                        </h3>
-                        <p className="text-base md:text-lg text-neutral-300 font-light leading-relaxed mb-10 max-w-md">
-                            Diseñé y lancé una plataforma on-demand de lavado de autos a domicilio, de la idea a producción.
-                        </p>
-
-                        <div className="grid grid-cols-3 gap-4 sm:flex sm:justify-between sm:gap-6 border-t border-neutral-800 pt-8 mb-10">
-                            {FEATURED_STATS.map((stat) => (
-                                <div key={stat.value}>
-                                    <span className="block text-xl sm:text-3xl lg:text-[1.75rem] xl:text-[2rem] font-light tracking-tight leading-none text-[#9FD592] mb-2 sm:whitespace-nowrap">
-                                        {stat.value}
-                                    </span>
-                                    <span className="block text-[11px] md:text-xs text-neutral-500 font-light leading-snug sm:max-w-[10rem]">
-                                        {stat.label}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="flex flex-wrap gap-4">
-                            <Link
-                                to="/peditulavado"
-                                className="w-fit px-8 py-4 bg-[#9FD592] border border-[#9FD592] rounded-full text-xs tracking-widest uppercase text-[#0a0a0a] hover:bg-transparent hover:text-[#9FD592] transition-all duration-500 outline-none font-medium"
-                            >
-                                Ver caso de estudio
-                            </Link>
-                            <a
-                                href="https://www.peditulavado.com.ar"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-fit inline-flex items-center gap-2 px-8 py-4 border border-[#9FD592]/60 rounded-full text-xs tracking-widest uppercase text-neutral-300 hover:bg-[#9FD592] hover:border-[#9FD592] hover:text-[#0a0a0a] transition-all duration-500 outline-none font-medium"
-                            >
-                                Visitar plataforma
-                                <svg aria-hidden viewBox="0 0 12 12" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="1.5">
-                                    <path d="M3 9L9 3M4 3h5v5" />
-                                </svg>
-                            </a>
-                        </div>
+                        <span className="block text-[11px] md:text-xs text-neutral-500 font-light leading-snug sm:max-w-[10rem]">
+                            {stat.label}
+                        </span>
                     </div>
+                ))}
+            </div>
 
-                    <div className="lg:col-span-6 order-1 lg:order-2">
-                        <FeaturedImage />
+            <div className="flex flex-wrap gap-4">
+                <Link
+                    to="/peditulavado"
+                    className="w-fit px-8 py-4 bg-[#9FD592] border border-[#9FD592] rounded-full text-xs tracking-widest uppercase text-[#0a0a0a] hover:bg-transparent hover:text-[#9FD592] transition-all duration-500 outline-none font-medium"
+                >
+                    Ver caso de estudio
+                </Link>
+                <a
+                    href="https://www.peditulavado.com.ar"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-fit inline-flex items-center gap-2 px-8 py-4 border border-[#9FD592]/60 rounded-full text-xs tracking-widest uppercase text-neutral-300 hover:bg-[#9FD592] hover:border-[#9FD592] hover:text-[#0a0a0a] transition-all duration-500 outline-none font-medium"
+                >
+                    Visitar plataforma
+                    <svg aria-hidden viewBox="0 0 12 12" className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <path d="M3 9L9 3M4 3h5v5" />
+                    </svg>
+                </a>
+            </div>
+        </>
+    );
+}
+
+// Escritorio: la captura entra a pantalla completa y el scroll la lleva a su lugar, destapando el texto
+function FeaturedScene() {
+    const track = useRef<HTMLElement>(null);
+    const pin = useRef<HTMLDivElement>(null);
+    const slot = useRef<HTMLDivElement>(null);
+    const p = usePinProgress(track, pin);
+    const [from, setFrom] = useState({ x: 0, y: 0, scale: 1 });
+
+    useLayoutEffect(() => {
+        const measure = () => {
+            if (!pin.current || !slot.current) return;
+            const a = pin.current.getBoundingClientRect();
+            const b = slot.current.getBoundingClientRect();
+            const unit = b.width / slot.current.offsetWidth || 1;
+            setFrom({
+                x: (a.left + a.width / 2 - (b.left + b.width / 2)) / unit,
+                y: (a.top + a.height / 2 - (b.top + b.height / 2)) / unit,
+                scale: Math.max(a.width / b.width, a.height / b.height) * 1.03,
+            });
+        };
+        measure();
+        const ro = new ResizeObserver(measure);
+        if (pin.current) ro.observe(pin.current);
+        return () => ro.disconnect();
+    }, []);
+
+    const t = useTransform(p, [0.12, 0.78], [0, 1], { ease: (v) => (v < 0.5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2) });
+    const x = useTransform(t, (v) => from.x * (1 - v));
+    const y = useTransform(t, (v) => from.y * (1 - v));
+    const scale = useTransform(t, (v) => 1 + (from.scale - 1) * (1 - v));
+    const pointerEvents = useTransform(t, (v) => (v > 0.98 ? 'auto' : 'none'));
+    const textOpacity = useTransform(p, [0.5, 0.78], [0, 1]);
+    const textX = useTransform(p, [0.5, 0.82], [-48, 0]);
+
+    return (
+        <section
+            id="destacado"
+            ref={track}
+            className="relative z-10 w-screen bg-[#0a0a0a]"
+            style={{ height: 'calc(var(--svh) * 2.6)' }}
+            onFocusCapture={() => { if (p.get() < 0.8 && track.current && pin.current) scrollToProgress(track.current, pin.current, 0.9); }}
+        >
+            <div ref={pin} className="sticky top-0 overflow-clip flex items-center" style={{ height: 'var(--svh)' }}>
+                <div className="w-full max-w-7xl mx-auto px-12 pt-20 grid grid-cols-12 gap-12 xl:gap-16 items-center">
+                    <motion.div className="col-span-6" style={{ opacity: textOpacity, x: textX }}><FeaturedText /></motion.div>
+                    <div ref={slot} className="col-span-6 relative z-10">
+                        <motion.div style={{ x, y, scale, pointerEvents }}><FeaturedImage /></motion.div>
                     </div>
                 </div>
-            </motion.div>
+            </div>
         </section>
+    );
+}
+
+// Celular, tablet y movimiento reducido: sin escena fija
+function FeaturedStatic() {
+    return (
+        <section id="destacado" className="relative z-10 w-screen bg-[#0a0a0a] px-6 md:px-12 pt-16 pb-24 md:pb-32">
+            <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                <Grow className="lg:order-2"><FeaturedImage /></Grow>
+                <div><FeaturedText /></div>
+            </div>
+        </section>
+    );
+}
+
+// Crece mientras entra en pantalla
+function Grow({ children, className }: { children: ReactNode; className?: string }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const reduce = useReducedMotion();
+    const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] });
+    const scale = useTransform(scrollYProgress, [0, 1], [0.86, 1]);
+    return <motion.div ref={ref} className={className} style={reduce ? undefined : { scale }}>{children}</motion.div>;
+}
+
+// La imagen se desplaza más lento que su tarjeta
+function ParallaxImage({ src, alt, className = 'object-center' }: { src: string; alt: string; className?: string }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const reduce = useReducedMotion();
+    const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+    const y = useTransform(scrollYProgress, [0, 1], ['-6%', '6%']);
+    return (
+        <div ref={ref} className="absolute inset-0 overflow-hidden">
+            <motion.div className="absolute inset-0" style={reduce ? undefined : { y, scale: 1.13 }}>
+                <img src={src} alt={alt} decoding="async" className={`w-full h-full object-cover ${className} group-hover:scale-105 transition-transform duration-700 ease-out`} />
+            </motion.div>
+        </div>
+    );
+}
+
+// --- PORTADA: queda fija y el título se abre mientras el proyecto destacado sube y la tapa ---
+function Hero({ onWork }: { onWork: () => void }) {
+    const reduce = useReducedMotion();
+    const track = useRef<HTMLDivElement>(null);
+    const pin = useRef<HTMLDivElement>(null);
+    const p = usePinProgress(track, pin);
+    const left = useTransform(p, [0, 0.9], ['0vw', '-16vw']);
+    const right = useTransform(p, [0, 0.9], ['0vw', '16vw']);
+    const fade = useTransform(p, [0, 0.45], [1, 0]);
+    const dim = useTransform(p, [0.3, 0.9], [1, 0.15]);
+
+    return (
+        <div id="home" ref={track} className="relative w-screen" style={{ height: reduce ? 'var(--svh)' : 'calc(var(--svh) * 2)', marginBottom: reduce ? 0 : 'calc(var(--svh) * -1)' }}>
+            <div ref={pin} className="sticky top-0 overflow-clip flex items-center px-6 md:px-12 lg:px-24" style={{ height: 'var(--svh)' }}>
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#9FD592]/5 rounded-full blur-[150px] pointer-events-none"></div>
+                <div className="w-full max-w-6xl mx-auto pt-20 relative">
+                    <motion.h2 style={reduce ? undefined : { opacity: fade }} className="text-neutral-500 text-xs tracking-[0.3em] uppercase mb-8 font-medium">
+                        Córdoba, Argentina
+                    </motion.h2>
+                    <motion.h1 style={reduce ? undefined : { opacity: dim }} className="text-6xl md:text-[6rem] lg:text-[7.5rem] font-light tracking-tighter leading-[0.9] uppercase mb-12">
+                        <motion.span className="inline-block overflow-clip pb-[0.06em] pr-[0.04em]" style={reduce ? undefined : { x: left }}><span className="hero-rise inline-block" style={{ animationDelay: '0ms' }}>Product</span></motion.span>{' '}
+                        <motion.span className="inline-block overflow-clip pb-[0.06em] pr-[0.04em]" style={reduce ? undefined : { x: right }}><span className="hero-rise inline-block text-[#9FD592] font-medium" style={{ animationDelay: '80ms' }}>Designer</span></motion.span>{' '}
+                        <br />
+                        <motion.span className="inline-block overflow-clip pb-[0.12em] pr-[0.12em]" style={reduce ? undefined : { x: left }}><span className="hero-rise inline-block text-neutral-600 italic font-thin" style={{ animationDelay: '160ms' }}>(UX/UI).</span></motion.span>
+                    </motion.h1>
+                    <motion.div style={reduce ? undefined : { opacity: fade }} className="flex flex-wrap gap-4">
+                        <button
+                            onClick={onWork}
+                            className="w-fit px-10 py-4 bg-[#9FD592] border border-[#9FD592] rounded-full text-xs tracking-widest uppercase text-[#0a0a0a] hover:bg-transparent hover:text-[#9FD592] transition-all duration-500 outline-none focus-visible:ring-2 focus-visible:ring-white font-medium"
+                        >
+                            Ver proyectos
+                        </button>
+                        <a
+                            href={CV_URL}
+                            download
+                            className="w-fit px-10 py-4 border border-[#9FD592]/60 rounded-full text-xs tracking-widest uppercase text-neutral-300 hover:bg-[#9FD592] hover:border-[#9FD592] hover:text-[#0a0a0a] transition-all duration-500 outline-none focus-visible:ring-2 focus-visible:ring-white font-medium"
+                        >
+                            Descargar CV
+                        </a>
+                    </motion.div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// --- FRASE QUE SE ENCIENDE palabra por palabra con el scroll ---
+function FillWord({ p, from, to, accent, children }: { p: MotionValue<number>; from: number; to: number; accent?: boolean; children: string }) {
+    const opacity = useTransform(p, [from, to], [0.15, 1]);
+    return <motion.span style={{ opacity }} className={accent ? 'text-[#9FD592]' : undefined}>{children}</motion.span>;
+}
+function FillHeading({ words, accent, className }: { words: string[]; accent: number; className: string }) {
+    const ref = useRef<HTMLHeadingElement>(null);
+    const reduce = useReducedMotion();
+    const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.9', 'end 0.5'] });
+    return (
+        <h3 ref={ref} className={className}>
+            {words.map((w, i) => (
+                <span key={w}>{reduce ? <span className={i === accent ? 'text-[#9FD592]' : undefined}>{w}</span> : <FillWord p={scrollYProgress} from={i / words.length} to={(i + 1) / words.length} accent={i === accent}>{w}</FillWord>} </span>
+            ))}
+        </h3>
     );
 }
 
@@ -216,7 +344,7 @@ type BrandProject = {
 const BRANDING_PROJECTS: BrandProject[] = [
     {
         to: '/rsconnecting',
-        img: '/rs-home-mockup.png',
+        img: '/web/rs-home-mockup.webp',
         alt: 'RS Connecting Identity',
         imgPosition: 'object-[center_60%]',
         tag: 'Brand Identity',
@@ -226,7 +354,7 @@ const BRANDING_PROJECTS: BrandProject[] = [
     },
     {
         to: '/lostucus',
-        img: '/tucus-box1.png',
+        img: '/web/tucus-box1.webp',
         alt: 'Los Tucus Branding',
         tag: 'Food Branding & D2C',
         color: '#d5a05a',
@@ -235,7 +363,7 @@ const BRANDING_PROJECTS: BrandProject[] = [
     },
     {
         to: '/brooklyns',
-        img: '/brooklyns-home-mockup.jpg',
+        img: '/web/brooklyns-home-mockup.webp',
         alt: 'Brooklyn’s Branding',
         imgPosition: 'object-[center_45%]',
         tag: 'Branding',
@@ -245,7 +373,7 @@ const BRANDING_PROJECTS: BrandProject[] = [
     },
     {
         to: '/361casadepastas',
-        img: '/361-packaging.png',
+        img: '/web/361-packaging.webp',
         alt: '361 Identidad',
         tag: 'Branding',
         color: '#a34d35',
@@ -257,7 +385,7 @@ const BRANDING_PROJECTS: BrandProject[] = [
     },
     {
         to: '/donquijote',
-        img: '/quijote-menu.png',
+        img: '/web/quijote-menu.webp',
         alt: 'Don Quijote Identity',
         tag: 'Branding',
         color: '#c28e6c',
@@ -270,7 +398,7 @@ const BRANDING_PROJECTS: BrandProject[] = [
     },
     {
         to: '/academiaderiego',
-        img: '/riego-brandbook.png',
+        img: '/web/riego-brandbook.webp',
         alt: 'Academia de Riego Brandbook',
         tag: 'AgTech Branding',
         color: '#C1D000',
@@ -283,17 +411,13 @@ function BrandCard({ project, index }: { project: BrandProject; index: number })
     return (
         <Link to={project.to} className="block outline-none">
             <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ y: 20 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ delay: (index % 3) * 0.1, duration: 0.6 }}
                 className={`group relative aspect-[4/5] rounded-2xl overflow-hidden cursor-pointer border shadow-[0_0_40px_rgba(0,0,0,0.4)] ${project.cardClassName ?? 'bg-neutral-900 border-neutral-800/50'}`}
             >
-                <img
-                    src={project.img}
-                    alt={project.alt}
-                    className={`absolute inset-0 w-full h-full object-cover ${project.imgPosition ?? 'object-center'} group-hover:scale-105 transition-all duration-700 ease-out`}
-                />
+                <ParallaxImage src={project.img} alt={project.alt} className={project.imgPosition} />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/40 to-transparent z-10 opacity-90 transition-opacity duration-700 group-hover:opacity-70"></div>
                 <div className="absolute bottom-0 left-0 p-3 sm:p-6 z-20 w-full transform translate-y-0 md:translate-y-3 md:group-hover:translate-y-0 transition-transform duration-500">
                     <span
@@ -314,7 +438,48 @@ function BrandCard({ project, index }: { project: BrandProject; index: number })
     );
 }
 
+// Escritorio: galería horizontal que avanza con el scroll vertical
+function BrandGallery() {
+    const track = useRef<HTMLDivElement>(null);
+    const pin = useRef<HTMLDivElement>(null);
+    const row = useRef<HTMLDivElement>(null);
+    const [distance, setDistance] = useState(0);
+    const p = usePinProgress(track, pin);
+    const x = useTransform(p, (v) => -v * distance);
+
+    useLayoutEffect(() => {
+        const measure = () => { if (row.current && pin.current) setDistance(Math.max(0, row.current.scrollWidth - pin.current.clientWidth)); };
+        measure();
+        const ro = new ResizeObserver(measure);
+        if (pin.current) ro.observe(pin.current);
+        return () => ro.disconnect();
+    }, []);
+
+    return (
+        <div ref={track} className="relative w-screen left-1/2 -translate-x-1/2" style={{ height: `calc(var(--svh) + ${distance}px)` }}>
+            <div ref={pin} className="sticky top-0 overflow-clip flex flex-col justify-center pt-20" style={{ height: 'var(--svh)' }}>
+                <div className="w-full max-w-7xl mx-auto px-12"><SectionHeading eyebrow="02 — Identidad visual" title="Branding &" accent="Gráfico." /></div>
+                <motion.div ref={row} className="flex gap-8 w-max" style={{ x, paddingInline: 'calc(max(0px, (100vw - 80rem) / 2) + 3rem)' }}>
+                    {BRANDING_PROJECTS.map((project, i) => (
+                        <div
+                            key={project.to}
+                            className="shrink-0"
+                            style={{ width: 'calc(var(--svh) * 0.44)' }}
+                            onFocusCapture={(e) => {
+                                if (track.current && pin.current && e.target.matches(':focus-visible')) scrollToProgress(track.current, pin.current, i / (BRANDING_PROJECTS.length - 1));
+                            }}
+                        >
+                            <BrandCard project={project} index={0} />
+                        </div>
+                    ))}
+                </motion.div>
+            </div>
+        </div>
+    );
+}
+
 export default function Home() {
+    const scenes = useDesktopScenes();
     const containerRef = useRef(null);
     const { scrollYProgress } = useScroll({
         target: containerRef,
@@ -345,7 +510,7 @@ export default function Home() {
     ];
 
     return (
-        <div className="min-h-screen bg-[#0a0a0a] text-neutral-50 flex flex-col items-center px-6 md:px-12 lg:px-24 selection:bg-[#9FD592] selection:text-[#0a0a0a] w-full overflow-x-hidden">
+        <div className="min-h-screen bg-[#0a0a0a] text-neutral-50 flex flex-col items-center px-6 md:px-12 lg:px-24 selection:bg-[#9FD592] selection:text-[#0a0a0a] w-full overflow-x-clip">
 
             {/* --- NAVBAR --- */}
             <nav className="fixed top-0 left-0 w-full z-50 bg-[#0a0a0a]/80 backdrop-blur-md border-b border-neutral-900/50">
@@ -366,41 +531,9 @@ export default function Home() {
                 </div>
             </nav>
 
-            {/* --- HERO SECTION --- */}
-            <div id="home" className="max-w-6xl w-full min-h-screen flex flex-col justify-center pt-20 scroll-mt-20 relative">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#9FD592]/5 rounded-full blur-[150px] pointer-events-none"></div>
-
-                <motion.h2 initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-neutral-500 text-xs tracking-[0.3em] uppercase mb-8 relative z-10 font-medium">
-                    Córdoba, Argentina
-                </motion.h2>
-                <motion.h1
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-6xl md:text-[6rem] lg:text-[7.5rem] font-light tracking-tighter leading-[0.9] uppercase mb-12 relative z-10"
-                >
-                    Product <span className="text-[#9FD592] font-medium">Designer</span> <br />
-                    <span className="text-neutral-600 italic font-thin">(UX/UI).</span>
-                </motion.h1>
-
-                <div className="flex flex-wrap gap-4 relative z-10">
-                    <button
-                        onClick={() => scrollToSection('work')}
-                        className="w-fit px-10 py-4 bg-[#9FD592] border border-[#9FD592] rounded-full text-xs tracking-widest uppercase text-[#0a0a0a] hover:bg-transparent hover:text-[#9FD592] transition-all duration-500 outline-none font-medium"
-                    >
-                        Ver proyectos
-                    </button>
-                    <a
-                        href={CV_URL}
-                        download
-                        className="w-fit px-10 py-4 border border-[#9FD592]/60 rounded-full text-xs tracking-widest uppercase text-neutral-300 hover:bg-[#9FD592] hover:border-[#9FD592] hover:text-[#0a0a0a] transition-all duration-500 outline-none font-medium"
-                    >
-                        Descargar CV
-                    </a>
-                </div>
-            </div>
-
-            {/* --- PROYECTO DESTACADO --- */}
-            <FeaturedProject />
+            {/* --- PORTADA Y PROYECTO DESTACADO --- */}
+            <Hero onWork={() => scrollToSection('work')} />
+            {scenes ? <FeaturedScene /> : <FeaturedStatic />}
 
             {/* --- SELECTED WORK SECTION --- */}
             <div id="work" className="max-w-7xl w-full scroll-mt-32 pt-12 pb-24 md:pb-32 relative z-10">
@@ -414,17 +547,13 @@ export default function Home() {
                     {/* VERTEX */}
                     <Link to="/vertex" className="block outline-none">
                         <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
+                            initial={{ y: 20 }}
+                            whileInView={{ y: 0 }}
                             viewport={{ once: true, margin: "-50px" }}
                             transition={{ delay: 0.1, duration: 0.6 }}
                             className="group relative aspect-[4/5] bg-[#0a0a0a] border border-neutral-800/50 rounded-2xl overflow-hidden cursor-pointer shadow-[0_0_40px_rgba(0,0,0,0.4)]"
                         >
-                            <img
-                                src="/vertex-cover.jpg"
-                                alt="Vertex, plataforma de torneos de pádel"
-                                className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-all duration-700 ease-out"
-                            />
+                            <ParallaxImage src="/web/vertex-cover.webp" alt="Vertex, plataforma de torneos de pádel" />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent z-10 opacity-95 transition-opacity duration-700 group-hover:opacity-80"></div>
                             <div className="absolute bottom-0 left-0 p-8 z-20 w-full transform translate-y-0 md:translate-y-4 md:group-hover:translate-y-0 transition-transform duration-500">
                                 <span className="inline-block border border-[#9841ff]/30 text-[#b58cff] text-[10px] tracking-[0.15em] uppercase px-3 py-1 rounded-full mb-4 font-bold bg-[#9841ff]/10">
@@ -441,17 +570,13 @@ export default function Home() {
                     {/* ZYGMA */}
                     <Link to="/zygma" className="block outline-none md:mt-24">
                         <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
+                            initial={{ y: 20 }}
+                            whileInView={{ y: 0 }}
                             viewport={{ once: true, margin: "-50px" }}
                             transition={{ delay: 0.1, duration: 0.6 }}
                             className="group relative aspect-[4/5] bg-[#0a0a0a] border border-neutral-800/50 rounded-2xl overflow-hidden cursor-pointer shadow-[0_0_40px_rgba(0,0,0,0.4)]"
                         >
-                            <img
-                                src="/zygmamobile.png"
-                                alt="Zygma Empresa Constructora"
-                                className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-all duration-700 ease-out"
-                            />
+                            <ParallaxImage src="/web/zygmamobile.webp" alt="Zygma Empresa Constructora" />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent z-10 opacity-95 transition-opacity duration-700 group-hover:opacity-80"></div>
                             <div className="absolute bottom-0 left-0 p-8 z-20 w-full transform translate-y-0 md:translate-y-4 md:group-hover:translate-y-0 transition-transform duration-500">
                                 <span className="inline-block border border-[#cc5631]/30 text-[#e27254] text-[10px] tracking-[0.15em] uppercase px-3 py-1 rounded-full mb-4 font-bold bg-[#cc5631]/10">
@@ -468,17 +593,13 @@ export default function Home() {
                     {/* MUSEO 3D */}
                     <Link to="/museo3d" className="block outline-none">
                         <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
+                            initial={{ y: 20 }}
+                            whileInView={{ y: 0 }}
                             viewport={{ once: true, margin: "-50px" }}
                             transition={{ delay: 0.2, duration: 0.6 }}
                             className="group relative aspect-[4/5] bg-[#0a0a0a] border border-neutral-800/50 rounded-2xl overflow-hidden cursor-pointer shadow-[0_0_40px_rgba(0,0,0,0.4)]"
                         >
-                            <img
-                                src="/login.png"
-                                alt="Museo 3D Web Experience"
-                                className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-all duration-700 ease-out"
-                            />
+                            <ParallaxImage src="/web/login.webp" alt="Museo 3D Web Experience" />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent z-10 opacity-90 transition-opacity duration-700 group-hover:opacity-70"></div>
                             <div className="absolute bottom-0 left-0 p-8 z-20 w-full transform translate-y-0 md:translate-y-4 md:group-hover:translate-y-0 transition-transform duration-500">
                                 <span className="inline-block border border-[#9FD592]/30 text-[#9FD592] text-[10px] tracking-[0.15em] uppercase px-3 py-1 rounded-full mb-4 font-bold bg-[#9FD592]/10">
@@ -495,13 +616,14 @@ export default function Home() {
 
                 {/* BLOQUE 2: BRANDING & GRÁFICO (grilla compacta) */}
                 <div className="mt-32 md:mt-48">
-                    <SectionHeading eyebrow="02 — Identidad visual" title="Branding &" accent="Gráfico." />
-
-                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 md:gap-8">
-                        {BRANDING_PROJECTS.map((project, i) => (
-                            <BrandCard key={project.to} project={project} index={i} />
-                        ))}
-                    </div>
+                    {scenes ? <BrandGallery /> : (<>
+                        <SectionHeading eyebrow="02 — Identidad visual" title="Branding &" accent="Gráfico." />
+                        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 md:gap-8">
+                            {BRANDING_PROJECTS.map((project, i) => (
+                                <BrandCard key={project.to} project={project} index={i} />
+                            ))}
+                        </div>
+                    </>)}
                 </div>
             </div>
 
@@ -525,7 +647,7 @@ export default function Home() {
                         <div className="absolute -inset-4 border border-neutral-900 rounded-2xl -z-10 group-hover:inset-0 transition-all duration-700"></div>
                         <div className="aspect-[4/5] lg:aspect-[3/4] w-full overflow-hidden rounded-xl relative z-10">
                             <img
-                                src="/porfolio.png"
+                                src="/web/porfolio.webp"
                                 alt="Gonzalo Villagarcía"
                                 className="w-full h-full object-cover object-top transition-all duration-1000 ease-in-out relative z-0 group-hover:scale-105"
                             />
@@ -535,9 +657,7 @@ export default function Home() {
                     <motion.div style={{ y: yText }} className="lg:col-span-7 space-y-16 pt-4 lg:pt-0">
                         <div className="space-y-8">
                             <span className="block text-neutral-500 text-xs tracking-[0.2em] uppercase font-medium">Sobre Mí</span>
-                            <h3 className="text-4xl md:text-5xl lg:text-6xl font-light tracking-tighter leading-tight uppercase text-neutral-200">
-                                Visión enfocada en <br className="hidden md:block" /> la <span className="text-[#9FD592]">funcionalidad.</span>
-                            </h3>
+                            <FillHeading words={['Visión', 'enfocada', 'en', 'la', 'funcionalidad.']} accent={4} className="text-4xl md:text-5xl lg:text-6xl font-light tracking-tighter leading-tight uppercase text-neutral-200" />
                             <div className="text-base md:text-lg text-neutral-400 font-light leading-relaxed max-w-xl space-y-6">
                                 <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-neutral-300 font-light tracking-wide">
                                     <span><span className="text-[#9FD592] font-medium">6+ años</span> en diseño.</span>
@@ -584,9 +704,11 @@ export default function Home() {
                     className="text-center relative z-10"
                 >
                     <h2 className="text-[8vw] md:text-[4.5vw] font-light tracking-tighter leading-[0.95] text-neutral-400 uppercase mb-2">¿Buscás un Product Designer?</h2>
-                    <h2 className="text-[14vw] md:text-[8vw] font-black tracking-tighter leading-[0.9] text-[#9FD592] mb-12 uppercase">
-                        Hablemos.
-                    </h2>
+                    <Grow>
+                        <h2 className="text-[14vw] md:text-[8vw] font-black tracking-tighter leading-[0.9] text-[#9FD592] mb-12 uppercase">
+                            Hablemos.
+                        </h2>
+                    </Grow>
                     <CopyEmailButton />
                     <div className="flex flex-wrap justify-center gap-4 mt-14">
                         <a
