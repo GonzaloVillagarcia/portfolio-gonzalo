@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import OrderStory from '../components/ds/OrderStory';
 import Board from '../components/ptl/Board';
 import { BeforeAfter, NewIdentity } from '../components/ptl/Gallery';
@@ -53,10 +53,11 @@ const PATHS: { title: string; text: string; image: ViewItem['images'][number] }[
     },
 ];
 
+// Al cambiar un diagrama con el mismo nombre hay que subir el ?v= para que nadie vea el viejo guardado
 const FLOWS: { title: string; image: ViewItem['images'][number] }[] = [
-    { title: 'Cliente', image: { src: `${PROCESS}/flujo-cliente.webp`, width: 4320, height: 2164, alt: 'Diagrama del cliente: entra sin cuenta, elige lavador y servicio, reserva, espera la respuesta, da el PIN, paga, le lavan el auto y califica' } },
-    { title: 'Lavador', image: { src: `${PROCESS}/flujo-lavador.webp`, width: 4320, height: 1824, alt: 'Diagrama de flujo del lavador' } },
-    { title: 'Administración', image: { src: `${PROCESS}/flujo-administracion.webp`, width: 3120, height: 2164, alt: 'Diagrama de flujo de la administración' } },
+    { title: 'Cliente', image: { src: `${PROCESS}/flujo-cliente.webp?v=2`, width: 4320, height: 2320, readable: 1650, alt: 'Diagrama de flujo del cliente: entra sin cuenta, elige lavador y servicio, ingresa con Google si no tiene cuenta, carga fecha, horario y vehículo, espera la respuesta, da el PIN, paga si no tiene suscripción, le lavan el auto y califica. Si nadie toma el pedido, vence.' } },
+    { title: 'Lavador', image: { src: `${PROCESS}/flujo-lavador.webp?v=2`, width: 4320, height: 1952, readable: 1650, alt: 'Diagrama de flujo del lavador: se registra, sube DNI, selfie y antecedentes, administración lo aprueba o le pide corregir, vincula Mercado Pago y carga servicios, precios y horario. Después toma un pedido, va al domicilio, ingresa el PIN del cliente, hace el lavado y lo ve en Mis ingresos.' } },
+    { title: 'Administración', image: { src: `${PROCESS}/flujo-administracion.webp?v=2`, width: 4050, height: 3056, readable: 1550, alt: 'Diagrama de flujo de la administración: desde el Dashboard se abren cuatro caminos, que son verificar un lavador, seguir los pedidos en curso, cargar un pedido por teléfono y revisar las cuentas.' } },
 ];
 
 // --- PANTALLAS ANOTADAS: captura real con marcadores numerados que remiten a las notas ---
@@ -204,8 +205,8 @@ function Flows() {
             {FLOWS.map((f, i) => (
                 <li key={f.title}>
                     <Rise className="relative rounded-2xl md:rounded-3xl overflow-hidden bg-[#ECEDF1]">
-                        <div className="overflow-x-auto overscroll-x-contain" tabIndex={0} role="group" aria-label={`Flujo de ${f.title.toLowerCase()}. Se puede desplazar hacia los costados.`}>
-                            <img src={f.image.src} alt={f.image.alt} width={f.image.width} height={f.image.height} loading="lazy" decoding="async" className="block max-w-none h-[440px] w-auto lg:h-auto lg:w-full" />
+                        <div className="overflow-x-auto overscroll-x-contain pb-14 lg:pb-0" tabIndex={0} role="group" aria-label={`Flujo de ${f.title.toLowerCase()}. Se puede desplazar hacia los costados.`}>
+                            <img src={f.image.src} alt={f.image.alt} width={f.image.width} height={f.image.height} loading="lazy" decoding="async" style={{ '--w': `${Math.round(f.image.width * 0.23)}px` } as CSSProperties} className="block max-w-none h-auto w-[var(--w)] lg:w-full" />
                         </div>
                         <button type="button" onClick={() => open(items, i)} aria-label={`Ampliar el flujo de ${f.title.toLowerCase()}`} className="absolute right-3 bottom-3 h-11 px-5 rounded-full bg-[#0a0a0a]/90 text-sm text-neutral-100 hover:bg-[#9FD592] hover:text-[#0a0a0a] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#9FD592]">Ampliar</button>
                     </Rise>
@@ -706,7 +707,7 @@ function Case() {
                 <UiKit />
             </Part>
 
-            <Part id="flujos" n={5} title="Diagramas de flujo" lead={<p>Tres recorridos: el que pide, el que lava y el que administra. La cuenta se pide recién al solicitar, y se paga cuando el lavador ya llegó y pasó el PIN.</p>}>
+            <Part id="flujos" n={5} title="Diagramas de flujo" lead={<p>Tres recorridos: el que pide, el que lava y el que administra. La cuenta se pide recién al solicitar, y se paga cuando el lavador ya llegó y pasó el PIN. Usan las formas estándar: óvalo para empezar o terminar, rectángulo para cada paso, rombo para las decisiones y paralelogramo para cargar datos.</p>}>
                 <Flows />
             </Part>
 

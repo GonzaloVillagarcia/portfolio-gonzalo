@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 
-export type ViewImage = { src: string; alt: string; width: number; height: number; label?: string; radius?: string };
+export type ViewImage = { src: string; alt: string; width: number; height: number; label?: string; radius?: string; readable?: number };
 export type ViewItem = { title: string; images: ViewImage[] };
 type Open = (items: ViewItem[], index?: number) => void;
 
@@ -47,7 +47,9 @@ function Viewer({ items, start, onClose }: { items: ViewItem[]; start: number; o
     // Una lámina ancha en el celular, o una muy larga, arranca acercada para que se pueda leer
     const wide = size.w > 0 && size.h > 0 ? Math.max(fit, Math.min(size.w - pad * 2, 1000), Math.min((size.h * 0.72) * ratio, ratio > 1.2 ? 2000 : 0)) / (fit || 1) : 1;
     const first = item.images.length > 1 && ratio > 1.2 ? 1 : ratio < 0.35 || (size.w < 700 && ratio > 1.2) ? wide : 1;
-    const z = zoom ?? first;
+    // Láminas con texto chico: en el celular abren a un ancho que se puede leer
+    const readable = size.w < 700 ? (item.images[0].readable ?? 0) / (fit || 1) : 0;
+    const z = zoom ?? Math.min(8, Math.max(first, readable));
     const width = fit * z;
 
     const go = useCallback((d: number) => { setIndex((i) => Math.min(items.length - 1, Math.max(0, i + d))); setZoom(null); area.current?.scrollTo(0, 0); }, [items.length]);
