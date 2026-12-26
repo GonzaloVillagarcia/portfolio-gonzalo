@@ -1,10 +1,11 @@
 import { motion, useAnimationControls, useInView, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import OrderFilm from './ds/OrderFilm';
+import { useLexend } from './ptl/lexend';
 import sprite from './ds/ds-sprite.html?raw';
 import './ds/ds-embed.css';
 
-// Pestaña "Design system" del caso Pedí tu lavado: versión corta y visual.
+// Design system de la primera identidad de Pedí Tu Lavado: versión corta y visual.
 // Las piezas usan los estilos de ds-embed.css y el sprite de ds-sprite.html, generados con
 // `node design-system/tools/export-portfolio.mjs`. La documentación completa vive en design-system/style-guide.html.
 
@@ -269,16 +270,7 @@ function BottomNav() {
 }
 
 export default function PeditulavadoDesignSystem() {
-    // Lexend: la tipografía de Pedí tu lavado
-    useEffect(() => {
-        const id = 'font-lexend';
-        if (document.getElementById(id)) return;
-        const link = document.createElement('link');
-        link.id = id;
-        link.rel = 'stylesheet';
-        link.href = 'https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;900&display=swap';
-        document.head.appendChild(link);
-    }, []);
+    useLexend();
 
     const reduce = useReducedMotion();
 

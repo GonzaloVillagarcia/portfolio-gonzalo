@@ -23,9 +23,9 @@ const STEPS = [
 ];
 
 const CASES = [
-    { to: '/peditulavado', img: '/peditulavado-mockup.jpg', alt: 'Pantallas de Pedí tu lavado', t: 'Pedí tu lavado', d: 'Plataforma on-demand, de la idea a producción.' },
-    { to: '/vertex', img: '/vertex-mock-hero.jpg', alt: 'Vertex en notebook y mobile', t: 'Vertex', d: 'Webapp multi-club para gestionar torneos de pádel.' },
-    { to: '/zygma', img: '/zygmamobile.png', alt: 'Sitio de Zygma en celular', t: 'Zygma', d: 'Sitio institucional para una constructora.' },
+    { to: '/peditulavado', img: '/peditulavado-portada.webp', alt: 'Landing nueva de Pedí Tu Lavado', t: 'Pedí Tu Lavado', d: 'Plataforma propia: primera versión y rediseño completo.', pos: 'left center' },
+    { to: '/vertex', img: '/vertex-mock-hero.jpg', alt: 'Vertex en notebook y mobile', t: 'Vertex', d: 'Webapp multi-club para gestionar torneos de pádel.', pos: 'center' },
+    { to: '/zygma', img: '/zygmamobile.png', alt: 'Sitio de Zygma en celular', t: 'Zygma', d: 'Sitio institucional para una constructora.', pos: 'center' },
 ];
 
 const NAV = [
@@ -206,8 +206,8 @@ export default function Servicios() {
                 <div className="cases">
                     {CASES.map((c) => (
                         <Link key={c.to} className="case" to={c.to}>
-                            <div className="im"><img src={c.img} alt={c.alt} loading="lazy" /></div>
-                            <h3>{c.t}</h3>
+                            <div className="im"><img src={c.img} alt={c.alt} loading="lazy" style={{ objectPosition: c.pos }} /></div>
+                            <h3 style={c.t === 'Pedí Tu Lavado' ? { textTransform: 'none' } : undefined}>{c.t}</h3>
                             <p>{c.d}</p>
                             <span className="go">Ver caso</span>
                         </Link>

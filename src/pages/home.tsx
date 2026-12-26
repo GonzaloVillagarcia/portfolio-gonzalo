@@ -84,12 +84,12 @@ function FeaturedImage() {
 
                 <div className="absolute inset-[1.5px] rounded-[15px] overflow-hidden bg-neutral-900 shadow-[0_30px_80px_-25px_rgba(0,0,0,0.85)] transition-shadow duration-700 group-hover:shadow-[0_40px_110px_-30px_rgba(159,213,146,0.28)]">
                     <picture>
-                        <source srcSet="/peditulavado-mockup.webp" type="image/webp" />
+                        <source srcSet="/peditulavado-portada.webp" type="image/webp" />
                         <img
-                            src="/peditulavado-mockup.jpg"
-                            alt="Pantallas de Pedí tu lavado: mapa de lavadores y selección de servicios"
-                            width={2000}
-                            height={1333}
+                            src="/peditulavado-portada.jpg"
+                            alt="Landing nueva de Pedí Tu Lavado: fondo azul, título grande y dos celulares con la app"
+                            width={1912}
+                            height={1275}
                             className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                     </picture>
@@ -100,7 +100,7 @@ function FeaturedImage() {
 }
 
 const FEATURED_STATS = [
-    { value: '+150', label: 'usuarios entre clientes y lavadores' },
+    { value: '+220', label: 'usuarios entre clientes y lavadores' },
     { value: '100% web', label: 'sin descargar una app' },
     { value: 'En TV local', label: 'El Show del Lagarto' },
 ];
@@ -112,10 +112,10 @@ function FeaturedText() {
                 Proyecto propio · Founder & Product Designer
             </span>
             <h3 className="text-5xl md:text-7xl font-light tracking-tighter leading-[0.95] text-white mb-6">
-                Pedí tu <span className="text-[#9FD592] font-medium">lavado</span>
+                Pedí Tu <span className="text-[#9FD592] font-medium">Lavado</span>
             </h3>
             <p className="text-base md:text-lg text-neutral-300 font-light leading-relaxed mb-10 max-w-md">
-                Diseñé y lancé una plataforma on-demand de lavado de autos a domicilio, de la idea a producción.
+                Diseñé y lancé una plataforma de lavado de autos a domicilio, y después rehíce toda su identidad.
             </p>
 
             <div className="grid grid-cols-3 gap-4 sm:flex sm:justify-between sm:gap-6 border-t border-neutral-800 pt-8 mb-10">

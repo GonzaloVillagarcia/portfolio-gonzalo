@@ -25,10 +25,10 @@ export const ROUTE_META: Record<string, RouteMeta> = {
         image: '/vertex-mock-hero.jpg',
     },
     '/peditulavado': {
-        title: 'Pedí tu lavado — Caso de estudio | Gonzalo Villagarcía',
+        title: 'Pedí Tu Lavado — Caso de estudio | Gonzalo Villagarcía',
         description:
-            'Caso de estudio de Pedí tu lavado, producto propio: plataforma web que conecta clientes con lavadores. Diseño de producto y lanzamiento.',
-        image: '/peditulavado-mockup.jpg',
+            'Caso de estudio de Pedí Tu Lavado, una webapp propia de lavado de autos a domicilio: la primera versión, el rediseño completo de la identidad y el antes y después.',
+        image: '/peditulavado-compartir.jpg',
     },
     '/vertex': {
         title: 'Vertex — Producto SaaS | Gonzalo Villagarcía',

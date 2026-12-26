@@ -1,10 +1,17 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
-import { lazy, Suspense } from 'react';
-// El design system se descarga solo cuando se abre su pestaña
-const PeditulavadoDesignSystem = lazy(() => import('../components/PeditulavadoDesignSystem'));
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import OrderStory from '../components/ds/OrderStory';
+import Board from '../components/ptl/Board';
+import { BeforeAfter, NewIdentity } from '../components/ptl/Gallery';
+import { useLexend } from '../components/ptl/lexend';
+import Moodboard from '../components/ptl/Moodboard';
+import UiKit from '../components/ptl/UiKit';
+import { More, Part, Rise } from '../components/ptl/ui';
+import { useViewer, ViewerProvider, type ViewItem } from '../components/ptl/Viewer';
+// El design system de la primera identidad se descarga solo cuando se abre
+const PeditulavadoDesignSystem = lazy(() => import('../components/PeditulavadoDesignSystem'));
 
 const PROJECT_FACTS = [
     { label: 'Rol', value: 'Founder & Product Designer (proyecto individual)' },
@@ -14,87 +21,43 @@ const PROJECT_FACTS = [
     { label: 'Usuarios', value: 'Cliente y profesional' },
 ];
 
-// --- DIAGRAMAS DE FLUJO: pasos numerados; los opcionales o previos van punteados ---
-type FlowStep = { label: string; kind?: 'optional' | 'previous'; note?: string };
+// Las ocho partes del caso, en orden. Cada una tiene su link (?seccion=...).
+const PARTS = [
+    { id: 'primera-identidad', label: 'Primera identidad' },
+    { id: 'por-que', label: 'Por qué la cambié' },
+    { id: 'moodboard', label: 'Moodboard' },
+    { id: 'ui-kit', label: 'UI kit' },
+    { id: 'flujos', label: 'Flujos' },
+    { id: 'pantallas', label: 'Todas las pantallas' },
+    { id: 'antes-y-despues', label: 'Antes y después' },
+    { id: 'identidad-nueva', label: 'Identidad nueva' },
+] as const;
+// Links de las pestañas anteriores, que siguen andando
+const OLD_LINKS: Record<string, string> = { 'design-system': 'design-system-anterior', rebranding: 'por-que' };
 
-const CLIENT_STEPS: FlowStep[] = [
-    { label: 'Ubicación cargada', kind: 'previous' },
-    { label: 'Elegir profesional' },
-    { label: 'Elegir servicio' },
-    { label: 'Día' },
-    { label: 'Horario' },
-    { label: 'Vehículo', note: 'si tiene más de uno cargado' },
-    { label: 'Confirmar pedido' },
+const OLD_COLORS = [
+    ['Marca', '#2563eb'], ['Lavador', '#db2777'], ['Certificado', '#7c3aed'], ['Éxito', '#059669'], ['Calificación', '#f59e0b'], ['Fondo', '#050814'],
 ];
 
-const ORDER_STEPS: FlowStep[] = [
-    { label: 'Pedido' },
-    { label: 'Aceptado' },
-    { label: 'En camino' },
-    { label: 'Fotos del antes', kind: 'optional' },
-    { label: 'PIN de seguridad' },
-    { label: 'Pago del cliente' },
-    { label: 'Lavado en curso' },
-    { label: 'Fotos del después', kind: 'optional' },
-    { label: 'Trabajo terminado' },
+const PROCESS = '/peditulavado/nueva/proceso';
+const PATHS: { title: string; text: string; image: ViewItem['images'][number] }[] = [
+    {
+        title: '“Lavame”',
+        text: 'Amarillo, autos dibujados y la palabra escrita con el dedo en el vidrio sucio. Tenía gracia, pero quedaba infantil para una app en la que pagás y le abrís la puerta a alguien.',
+        image: { src: `${PROCESS}/camino-lavame.webp`, width: 1600, height: 1896, alt: 'Seis pantallas del camino Lavame: fondos amarillos y azules, un auto dibujado sucio y la palabra LAVAME escrita con el dedo' },
+    },
+    {
+        title: 'Todo azul',
+        text: 'La gota en 3D sobre un fondo de cápsulas azules. Tenía fuerza, pero cansaba: si todo brilla, nada se destaca.',
+        image: { src: `${PROCESS}/camino-todo-azul.webp`, width: 1907, height: 2660, alt: 'Seis pantallas del camino Todo azul: la gota en 3D y fondos de cápsulas azules brillantes' },
+    },
 ];
 
-const STEP_TAG = { optional: 'Opcional', previous: 'Previo' };
-
-function StepIcon({ kind }: { kind: 'optional' | 'previous' }) {
-    return kind === 'optional' ? (
-        <svg aria-hidden viewBox="0 0 16 16" className="w-3.5 h-3.5 text-neutral-500" fill="none" stroke="currentColor" strokeWidth="1.3">
-            <rect x="2" y="4" width="12" height="9" rx="1.5" />
-            <circle cx="8" cy="8.5" r="2.2" />
-            <path d="M5.5 4l1-1.5h3l1 1.5" />
-        </svg>
-    ) : (
-        <svg aria-hidden viewBox="0 0 16 16" className="w-3.5 h-3.5 text-neutral-500" fill="none" stroke="currentColor" strokeWidth="1.3">
-            <path d="M8 14s4.5-4.2 4.5-7.5a4.5 4.5 0 10-9 0C3.5 9.8 8 14 8 14z" />
-            <circle cx="8" cy="6.5" r="1.6" />
-        </svg>
-    );
-}
-
-function FlowDiagram({ caption, steps }: { caption: string; steps: FlowStep[] }) {
-    let step = 0;
-    return (
-        <figure className="rounded-2xl border border-neutral-800 bg-neutral-950 p-6 md:p-8">
-            <figcaption className="text-[10px] tracking-[0.2em] uppercase text-neutral-500 font-medium mb-6">
-                {caption}
-            </figcaption>
-            <ol className="relative">
-                {steps.map((s, i) => {
-                    if (!s.kind) step += 1;
-                    const isLast = i === steps.length - 1;
-                    return (
-                        <li key={s.label} className={`relative flex items-center gap-4 ${isLast ? '' : 'pb-5'}`}>
-                            {!isLast && (
-                                <span aria-hidden className="absolute left-[15px] top-8 bottom-0 w-px bg-neutral-800" />
-                            )}
-                            {s.kind ? (
-                                <span className="relative z-10 flex shrink-0 items-center justify-center w-8 h-8 rounded-full border border-dashed border-neutral-600 bg-neutral-950">
-                                    <StepIcon kind={s.kind} />
-                                </span>
-                            ) : (
-                                <span className="relative z-10 flex shrink-0 items-center justify-center w-8 h-8 rounded-full border border-[#9FD592]/50 bg-[#9FD592]/10 text-[#9FD592] text-xs font-medium">
-                                    {step}
-                                </span>
-                            )}
-                            <span className={s.kind ? 'text-sm text-neutral-500' : 'text-sm md:text-base text-neutral-200'}>
-                                {s.label}
-                                {s.note && <span className="text-neutral-500"> · {s.note}</span>}
-                                {s.kind && (
-                                    <span className="ml-2 text-[10px] tracking-[0.15em] uppercase text-neutral-600">{STEP_TAG[s.kind]}</span>
-                                )}
-                            </span>
-                        </li>
-                    );
-                })}
-            </ol>
-        </figure>
-    );
-}
+const FLOWS: { title: string; image: ViewItem['images'][number] }[] = [
+    { title: 'Cliente', image: { src: `${PROCESS}/flujo-cliente.webp`, width: 4320, height: 2164, alt: 'Diagrama del cliente: entra sin cuenta, elige lavador y servicio, reserva, espera la respuesta, da el PIN, paga, le lavan el auto y califica' } },
+    { title: 'Lavador', image: { src: `${PROCESS}/flujo-lavador.webp`, width: 4320, height: 1824, alt: 'Diagrama de flujo del lavador' } },
+    { title: 'Administración', image: { src: `${PROCESS}/flujo-administracion.webp`, width: 3120, height: 2164, alt: 'Diagrama de flujo de la administración' } },
+];
 
 // --- PANTALLAS ANOTADAS: captura real con marcadores numerados que remiten a las notas ---
 type Marker = { n: number; x: number; y: number };
@@ -184,54 +147,111 @@ function DecisionRow({ index, title, children, screens, notes }: {
     );
 }
 
-// Pestañas del caso. Cada una tiene su link (?seccion=...) para poder compartirla directo.
-const TABS = [
-    { id: 'producto', label: 'El producto' },
-    { id: 'design-system', label: 'Design system' },
-    { id: 'rebranding', label: 'Rebranding' },
-] as const;
-type TabId = (typeof TABS)[number]['id'];
 
-function CaseTabs({ active, onSelect }: { active: TabId; onSelect: (id: TabId) => void }) {
+function CaseIndex({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
+    const list = useRef<HTMLOListElement>(null);
+    // La parte activa queda siempre a la vista dentro de la barra
+    useEffect(() => {
+        const ol = list.current;
+        const el = ol?.querySelector<HTMLElement>('[aria-current]');
+        if (ol && el) ol.scrollTo({ left: el.offsetLeft - ol.clientWidth / 2 + el.offsetWidth / 2, behavior: 'smooth' });
+    }, [active]);
     return (
-        <div id="pestanas" className="sticky top-20 z-40 w-[calc(100%+3rem)] md:w-[calc(100%+6rem)] lg:w-[calc(100%+12rem)] -mx-6 md:-mx-12 lg:-mx-24 mb-16 md:mb-24 bg-[#0a0a0a]/85 backdrop-blur-md border-y border-neutral-900">
-            <div className="px-6 md:px-12 lg:px-24"><div role="tablist" aria-label="Secciones del caso" className="max-w-4xl mx-auto flex gap-1 md:gap-2 py-3" style={{ scrollbarWidth: 'none' }}>
-                {TABS.map((t) => (
-                    <button
-                        key={t.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active === t.id}
-                        onClick={() => onSelect(t.id)}
-                        className={`flex-1 md:flex-none px-2 max-[359px]:px-1 md:px-5 py-2.5 rounded-full text-[10px] md:text-xs tracking-[0.08em] max-[359px]:tracking-[0.02em] md:tracking-[0.15em] whitespace-nowrap uppercase font-medium transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-[#9FD592] ${
-                            active === t.id ? 'bg-[#9FD592] text-[#0a0a0a]' : 'text-neutral-400 hover:text-neutral-100 hover:bg-neutral-900'
-                        }`}
-                    >
-                        {t.label}
-                    </button>
+        <nav aria-label="Partes del caso" className="sticky top-20 z-40 w-[calc(100%+3rem)] md:w-[calc(100%+6rem)] lg:w-[calc(100%+12rem)] -mx-6 md:-mx-12 lg:-mx-24 bg-[#0a0a0a]/90 backdrop-blur-md border-y border-neutral-900">
+            <ol ref={list} className="relative max-w-7xl mx-auto flex gap-1 px-4 md:px-10 py-2 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+                {PARTS.map((s, i) => (
+                    <li key={s.id} className="shrink-0">
+                        <button
+                            type="button"
+                            aria-current={active === s.id ? 'true' : undefined}
+                            onClick={() => onSelect(s.id)}
+                            className={`min-h-11 px-3.5 rounded-full text-[13px] whitespace-nowrap transition-colors duration-300 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#9FD592] ${active === s.id ? 'bg-[#9FD592] text-[#0a0a0a] font-medium' : 'text-neutral-400 hover:text-neutral-100'}`}
+                        >
+                            {i + 1}. {s.label}
+                        </button>
+                    </li>
                 ))}
-            </div></div>
-        </div>
+            </ol>
+        </nav>
     );
 }
 
-export default function PediTuLavado() {
+function Discarded() {
+    const open = useViewer();
+    const items = PATHS.map((p) => ({ title: `Camino descartado: ${p.title}`, images: [p.image] }));
+    return (
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 lg:gap-x-12 gap-y-16">
+            {PATHS.map((p, i) => (
+                <li key={p.title}>
+                    <Rise>
+                        <button type="button" onClick={() => open(items, i)} aria-label={`Ampliar el camino ${p.title}`} className="block w-full rounded-3xl overflow-hidden bg-[#dfe3ec] outline-none focus-visible:ring-2 focus-visible:ring-[#9FD592]">
+                            <img src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} loading="lazy" decoding="async" className="block w-full aspect-[4/5] object-cover object-top" />
+                        </button>
+                        <h3 className="mt-6 text-2xl font-light text-neutral-100">{p.title}</h3>
+                        <p className="mt-3 max-w-md text-base text-neutral-400 font-light leading-relaxed">{p.text}</p>
+                    </Rise>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function Flows() {
+    const open = useViewer();
+    const items = FLOWS.map((f) => ({ title: `Flujo: ${f.title}`, images: [f.image] }));
+    return (
+        <ul className="space-y-14">
+            {FLOWS.map((f, i) => (
+                <li key={f.title}>
+                    <Rise className="relative rounded-2xl md:rounded-3xl overflow-hidden bg-[#ECEDF1]">
+                        <div className="overflow-x-auto overscroll-x-contain" tabIndex={0} role="group" aria-label={`Flujo de ${f.title.toLowerCase()}. Se puede desplazar hacia los costados.`}>
+                            <img src={f.image.src} alt={f.image.alt} width={f.image.width} height={f.image.height} loading="lazy" decoding="async" className="block max-w-none h-[440px] w-auto lg:h-auto lg:w-full" />
+                        </div>
+                        <button type="button" onClick={() => open(items, i)} aria-label={`Ampliar el flujo de ${f.title.toLowerCase()}`} className="absolute right-3 bottom-3 h-11 px-5 rounded-full bg-[#0a0a0a]/90 text-sm text-neutral-100 hover:bg-[#9FD592] hover:text-[#0a0a0a] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#9FD592]">Ampliar</button>
+                    </Rise>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+function Case() {
+    useLexend();
+    const reduce = useReducedMotion();
     const [params, setParams] = useSearchParams();
-    const requested = params.get('seccion');
-    const tab: TabId = TABS.some((t) => t.id === requested) ? (requested as TabId) : 'producto';
-    const selectTab = (id: TabId) => {
-        setParams(id === 'producto' ? {} : { seccion: id }, { replace: true });
-        // Si ya bajaste, volvé al inicio de la pestaña (debajo de la barra fija)
-        const bar = document.getElementById('pestanas');
-        if (bar) {
-            const top = bar.getBoundingClientRect().top + window.scrollY - 80;
-            if (window.scrollY > top) window.scrollTo({ top, behavior: 'auto' });
-        }
+    const first = useRef(params.get('seccion'));
+    const [active, setActive] = useState<string>('');
+    const [oldSystem, setOldSystem] = useState(first.current === 'design-system');
+
+    const goTo = (id: string) => {
+        setParams({ seccion: id }, { replace: true, preventScrollReset: true });
+        document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
     };
+
+    // Si se entra con ?seccion=..., la página abre en esa parte
+    useEffect(() => {
+        const wanted = first.current;
+        if (!wanted) return;
+        const id = OLD_LINKS[wanted] ?? wanted;
+        const t = setTimeout(() => document.getElementById(id)?.scrollIntoView(), 150);
+        return () => clearTimeout(t);
+    }, []);
+
+    // Marca en la barra la parte que se está leyendo
+    useEffect(() => {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+                if (e.isIntersecting) setActive(e.target.id);
+                else setActive((now) => (now === e.target.id && e.target.id === PARTS[0].id && e.boundingClientRect.top > 0 ? '' : now));
+            });
+        }, { rootMargin: '-35% 0px -64% 0px' });
+        PARTS.forEach((s) => { const el = document.getElementById(s.id); if (el) io.observe(el); });
+        return () => io.disconnect();
+    }, []);
 
     const fadeUp = {
         hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] as any } }
+        visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] as const } }
     };
 
     return (
@@ -253,90 +273,31 @@ export default function PediTuLavado() {
                 </div>
             </nav>
 
-            {/* --- HERO DEL PROYECTO --- */}
-            <div className="max-w-4xl w-full pt-40 pb-20 relative z-10">
+
+            {/* --- APERTURA --- */}
+            <header className="max-w-6xl w-full pt-36 md:pt-44 pb-16 relative z-10">
                 <motion.div initial="hidden" animate="visible" variants={fadeUp}>
                     <span className="inline-block px-4 py-2 border border-[#9FD592]/30 rounded-full text-[10px] tracking-[0.2em] uppercase text-[#9FD592] bg-[#9FD592]/5 mb-8 font-bold">
                         Founder
                     </span>
-                    <h1 className="text-5xl md:text-7xl lg:text-[6rem] font-light tracking-tighter leading-[0.9] uppercase mb-8">
-                        Pedí tu <span className="text-[#9FD592] font-medium">lavado</span>
+                    <h1 className="text-5xl md:text-7xl lg:text-[6.5rem] font-light tracking-tighter leading-[0.95] mb-8">
+                        Pedí Tu <span className="text-[#9FD592] font-medium">Lavado</span>
                     </h1>
-                    <h2 className="text-xl md:text-3xl text-neutral-300 font-light tracking-tight leading-snug max-w-3xl">
-                        Diseñé y lancé una plataforma on-demand de lavado de autos a domicilio, de la idea a producción.
-                    </h2>
+                    <p className="text-xl md:text-3xl text-neutral-300 font-light tracking-tight leading-snug max-w-3xl">
+                        Una webapp para que te laven el auto en tu casa. Diseñé la primera versión y, con la app ya funcionando, rehíce toda la identidad.
+                    </p>
                 </motion.div>
-            </div>
+                <figure className="mt-14 md:mt-20">
+                    <picture>
+                        <source srcSet="/peditulavado-portada.webp" type="image/webp" />
+                        <img src="/peditulavado-portada.jpg" alt="Landing de Pedí Tu Lavado con la identidad nueva: fondo azul, título grande y dos celulares con la app" width={1912} height={1275} className="block w-full h-auto rounded-2xl md:rounded-3xl" />
+                    </picture>
+                    <figcaption className="mt-4 text-sm text-neutral-500">La identidad nueva todavía no está publicada en la app.</figcaption>
+                </figure>
+            </header>
 
-            <CaseTabs active={tab} onSelect={selectTab} />
-
-            {/* ===================== PESTAÑA: EL PRODUCTO ===================== */}
-            {tab === 'producto' && (<>
-
-            {/* --- SECCIÓN DE MOCKUPS INTEGRADOS (BENTO GRID) --- */}
-            <motion.div
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 1 }}
-                className="max-w-7xl w-full mb-24 md:mb-40 relative z-10"
-            >
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-
-                    <div className="md:col-span-12 bg-neutral-900 border border-neutral-800 rounded-3xl overflow-hidden shadow-2xl relative group p-2 md:p-6">
-                        <div className="aspect-video md:aspect-[16/9] rounded-2xl overflow-hidden relative border border-neutral-800 bg-[#0a0a0a]">
-                            <picture>
-                                <source srcSet="/peditulavado-mockup.webp" type="image/webp" />
-                                <img
-                                    src="/peditulavado-mockup.jpg"
-                                    alt="PediTuLavado Main Interface"
-                                    width={2000}
-                                    height={1333}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
-                                />
-                            </picture>
-                            <div className="absolute bottom-6 left-6 flex items-center gap-3">
-                                <span className="text-xs text-white/80 font-medium tracking-wide uppercase bg-black/50 px-3 py-1 rounded backdrop-blur-md">
-                                    [ Vista General ]
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="md:col-span-7 bg-neutral-900 border border-neutral-800 rounded-3xl overflow-hidden shadow-2xl p-4 md:p-6 group">
-                        <div className="aspect-[4/3] rounded-2xl overflow-hidden relative border border-neutral-800 bg-[#0a0a0a]">
-                            <img
-                                src="/web/portfolio2.webp"
-                                alt="PediTuLavado App Isometric"
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                            />
-                            <span className="absolute bottom-6 left-6 text-xs text-white/80 font-medium tracking-wide uppercase bg-black/50 px-3 py-1 rounded backdrop-blur-md">
-                                [ Experiencia Web ]
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="md:col-span-5 bg-neutral-900 border border-neutral-800 rounded-3xl overflow-hidden shadow-2xl p-4 md:p-6 md:mt-16 group">
-                        <div className="aspect-[3/4] rounded-2xl overflow-hidden relative border border-neutral-800 bg-[#0a0a0a]">
-                            <img
-                                src="/web/portfolio.webp"
-                                alt="PediTuLavado UI Front"
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                            />
-                            <span className="absolute bottom-6 left-6 text-xs text-white/80 font-medium tracking-wide uppercase bg-black/50 px-3 py-1 rounded backdrop-blur-md">
-                                [ Experiencia Mobile ]
-                            </span>
-                        </div>
-                    </div>
-
-                </div>
-            </motion.div>
-
-            {/* --- UN PEDIDO COMPLETO, movido por el scroll --- */}
-            <OrderStory />
-
-            {/* --- ESTRUCTURA DEL CASE STUDY --- */}
-            <div className="max-w-5xl w-full grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-x-8 lg:gap-x-12 md:gap-y-24 pb-20 relative z-10">
+            {/* --- CONTEXTO, PROBLEMA Y ROL --- */}
+            <div className="max-w-6xl w-full grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-x-8 lg:gap-x-12 md:gap-y-24 pt-10 pb-24 md:pb-32 relative z-10">
 
                 <div className="md:col-span-7 space-y-20">
                     <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp}>
@@ -345,7 +306,7 @@ export default function PediTuLavado() {
                         </h3>
                         <div className="text-base md:text-lg text-neutral-400 font-light leading-relaxed space-y-6">
                             <p>
-                                Pedí tu lavado es una webapp que conecta a personas que necesitan un servicio de estética vehicular con profesionales independientes que lo hacen a domicilio. Empezó con el lavado de autos y hoy también incluye otros servicios, como limpieza de tapizados y pulido de ópticas.
+                                Pedí Tu Lavado es una webapp que conecta a personas que necesitan un servicio de estética vehicular con profesionales independientes que lo hacen a domicilio. Empezó con el lavado de autos y hoy también incluye otros servicios, como limpieza de tapizados y pulido de ópticas.
                             </p>
                             <p>
                                 Funciona en Córdoba, Argentina. Empecé a trabajar en el proyecto entre enero y febrero de 2026 y lo lancé en agosto de 2026.
@@ -417,31 +378,86 @@ export default function PediTuLavado() {
                             >
                                 Visitar plataforma
                             </a>
-                            <button
-                                type="button"
-                                onClick={() => selectTab('design-system')}
-                                className="mt-3 w-full flex justify-center items-center px-8 py-4 border border-neutral-800 rounded-xl text-xs tracking-widest uppercase text-neutral-300 hover:border-[#9FD592]/50 hover:text-[#9FD592] transition-all duration-500 font-bold"
-                            >
-                                Ver el design system
-                            </button>
+                            <p className="mt-4 text-sm text-neutral-500 font-light">Vas a ver la primera identidad, que es la que está publicada hoy.</p>
                         </motion.div>
 
                     </div>
                 </div>
             </div>
 
-            {/* --- DECISIONES DE DISEÑO (ancho completo, con pantallas anotadas) --- */}
-            <section className="max-w-6xl w-full pb-24 md:pb-32 relative z-10">
-                <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-4 md:mb-8">
-                    <h3 className="text-xs tracking-[0.3em] uppercase text-[#9FD592] font-bold mb-6">
-                        Decisiones de diseño
-                    </h3>
-                    <p className="text-2xl md:text-4xl font-light tracking-tight text-neutral-200 max-w-3xl leading-snug">
-                        Las decisiones que definen cómo funciona la plataforma, con las pantallas donde se ven.
-                    </p>
-                </motion.div>
+            <CaseIndex active={active} onSelect={goTo} />
 
-                <div className="space-y-14 md:space-y-20">
+            {/* ===================== 1. LA PRIMERA IDENTIDAD ===================== */}
+            <section id="primera-identidad" aria-labelledby="primera-identidad-t" className="w-full flex flex-col items-center scroll-mt-36 pt-16 md:pt-24 relative z-10">
+                <Rise className="w-full max-w-6xl mb-12 md:mb-16">
+                    <span className="block text-sm text-[#9FD592] font-medium mb-5">1 de 8</span>
+                    <h2 id="primera-identidad-t" className="text-4xl md:text-6xl font-light tracking-tighter leading-[1] text-balance">La primera identidad</h2>
+                    <p className="mt-6 max-w-2xl text-base md:text-lg text-neutral-400 font-light leading-relaxed">
+                        La primera versión resolvía lo básico: ver lavadores en un mapa, elegir uno, reservar y pagar. Visualmente tenía fondos casi negros en la landing, pantallas blancas adentro, degradés de azul a violeta y a rosa, títulos con una palabra pintada de otro color y mucha etiqueta chica en mayúsculas.
+                    </p>
+                </Rise>
+
+                <Rise className="max-w-6xl w-full mb-24 md:mb-40">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+
+                    <div className="md:col-span-12 bg-neutral-900 border border-neutral-800 rounded-3xl overflow-hidden shadow-2xl relative group p-2 md:p-6">
+                        <div className="aspect-video md:aspect-[16/9] rounded-2xl overflow-hidden relative border border-neutral-800 bg-[#0a0a0a]">
+                            <picture>
+                                <source srcSet="/peditulavado-mockup.webp" type="image/webp" />
+                                <img
+                                    src="/peditulavado-mockup.jpg"
+                                    alt="Primera identidad: mapa y ficha del lavador en celular"
+                                    width={2000}
+                                    height={1333}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
+                                />
+                            </picture>
+                            <div className="absolute bottom-6 left-6 flex items-center gap-3">
+                                <span className="text-xs text-white/80 font-medium tracking-wide uppercase bg-black/50 px-3 py-1 rounded backdrop-blur-md">
+                                    [ Vista General ]
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="md:col-span-7 bg-neutral-900 border border-neutral-800 rounded-3xl overflow-hidden shadow-2xl p-4 md:p-6 group">
+                        <div className="aspect-[4/3] rounded-2xl overflow-hidden relative border border-neutral-800 bg-[#0a0a0a]">
+                            <img
+                                src="/web/portfolio2.webp"
+                                alt="Primera identidad: el mapa en computadora"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                            />
+                            <span className="absolute bottom-6 left-6 text-xs text-white/80 font-medium tracking-wide uppercase bg-black/50 px-3 py-1 rounded backdrop-blur-md">
+                                [ Experiencia Web ]
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="md:col-span-5 bg-neutral-900 border border-neutral-800 rounded-3xl overflow-hidden shadow-2xl p-4 md:p-6 md:mt-16 group">
+                        <div className="aspect-[3/4] rounded-2xl overflow-hidden relative border border-neutral-800 bg-[#0a0a0a]">
+                            <img
+                                src="/web/portfolio.webp"
+                                alt="Primera identidad: servicios y reserva en celular"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                            />
+                            <span className="absolute bottom-6 left-6 text-xs text-white/80 font-medium tracking-wide uppercase bg-black/50 px-3 py-1 rounded backdrop-blur-md">
+                                [ Experiencia Mobile ]
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+                </Rise>
+
+                {/* --- UN PEDIDO COMPLETO, movido por el scroll --- */}
+                <OrderStory />
+
+                {/* --- DECISIONES DE DISEÑO (con pantallas anotadas) --- */}
+                <div className="max-w-6xl w-full pt-20 pb-24 md:pb-32">
+                    <h3 className="text-2xl md:text-4xl font-light tracking-tight text-neutral-200 max-w-3xl leading-snug mb-4 md:mb-8">
+                        Las decisiones que definen cómo funciona la plataforma, con las pantallas donde se ven.
+                    </h3>
+                    <div className="space-y-14 md:space-y-20">
                     <DecisionRow index="01" title="100% web, sin app">
                         <p>
                             El producto todavía no está terminado. Una webapp me permite iterar mucho más rápido: publico un cambio, mido cómo lo usan y veo el feedback real sin pasar por la revisión de las tiendas. Para el usuario también es más simple, porque no tiene que descargar nada para pedir un servicio.
@@ -581,7 +597,6 @@ export default function PediTuLavado() {
                         <p>
                             Mantuve el pedido corto. El cliente carga su ubicación antes, así que pedir empieza directamente por elegir un profesional. Después elige uno de sus servicios, el día, el horario y el vehículo, si tiene más de uno cargado, y confirma.
                         </p>
-                        <FlowDiagram caption="Flujo del cliente" steps={CLIENT_STEPS} />
                     </DecisionRow>
 
                     <DecisionRow
@@ -611,10 +626,27 @@ export default function PediTuLavado() {
                         <p>
                             Antes de empezar y al terminar, el profesional puede subir fotos del auto. Es opcional, pero sirve si el auto tiene un rayón, una marca o algún daño previo: queda la evidencia de que ya estaba así y no se culpa al profesional por algo que no hizo.
                         </p>
-                        <FlowDiagram caption="Estados del pedido" steps={ORDER_STEPS} />
                     </DecisionRow>
+                    </div>
                 </div>
-            </section>
+
+                {/* --- DESIGN SYSTEM ANTERIOR: resumen, y completo a pedido --- */}
+                <div id="design-system-anterior" className="max-w-6xl w-full scroll-mt-36 border-t border-neutral-900 pt-16 md:pt-20 pb-16 md:pb-24">
+                    <h3 className="text-2xl md:text-4xl font-light tracking-tight text-neutral-200 max-w-3xl leading-snug mb-10">
+                        El design system de la primera identidad: seis colores y una sola tipografía para toda la app.
+                    </h3>
+                    <ul className="grid grid-cols-3 md:grid-cols-6 rounded-3xl overflow-hidden border border-white/10 mb-8">
+                        {OLD_COLORS.map(([name, hex]) => (
+                            <li key={hex} className="h-28 md:h-36 p-3 md:p-4 flex flex-col justify-end text-[13px]" style={{ background: hex, color: name === 'Calificación' ? '#0f172a' : '#fff' }}>{name}</li>
+                        ))}
+                    </ul>
+                    <More expanded={oldSystem} onClick={() => setOldSystem(!oldSystem)}>{oldSystem ? 'Cerrar el design system' : 'Ver el design system completo'}</More>
+                </div>
+                {oldSystem && (
+                    <Suspense fallback={<div className="min-h-[60vh]" />}>
+                        <PeditulavadoDesignSystem />
+                    </Suspense>
+                )}
 
             {/* --- LANZAMIENTO --- */}
             <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="max-w-6xl w-full border-t border-neutral-900 pt-16 md:pt-20 pb-24 md:pb-32 relative z-10">
@@ -624,7 +656,7 @@ export default function PediTuLavado() {
                     </h3>
                     <div className="text-base md:text-lg text-neutral-400 font-light leading-relaxed space-y-6">
                         <p>
-                            Lancé la plataforma en agosto de 2026 en Córdoba. Hoy tiene más de 150 usuarios entre clientes y profesionales.
+                            Lancé la plataforma en agosto de 2026 en Córdoba. Hoy tiene más de 220 usuarios entre clientes y profesionales.
                         </p>
                         <p>
                             El proyecto salió en El Show del Lagarto, un programa de TV local.
@@ -644,59 +676,61 @@ export default function PediTuLavado() {
                 </div>
             </motion.section>
 
-            </>)}
+            </section>
 
-            {/* ===================== PESTAÑA: DESIGN SYSTEM ===================== */}
-            {tab === 'design-system' && (
-                <Suspense fallback={<div className="min-h-[60vh]" />}>
-                    <PeditulavadoDesignSystem />
-                </Suspense>
-            )}
+            {/* ===================== 2 A 8. LA IDENTIDAD NUEVA ===================== */}
+            <Part id="por-que" n={2} title="Por qué la cambié" lead={<p>Con la app en uso se notaban tres cosas:</p>}>
+                <ol className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8 mb-16">
+                    {[
+                        ['La landing, la app y el panel parecían tres productos distintos.', ''],
+                        ['Todo tenía el mismo peso.', 'Lo que de verdad importa, como el PIN, el precio o cuánto falta, estaba en letra chica.'],
+                        ['Se parecía a muchas otras apps.', 'Nada decía “lavado de autos”.'],
+                    ].map(([a, b]) => (
+                        <li key={a} className="border-t border-[#9FD592]/50 pt-5">
+                            <p className="text-xl font-light text-neutral-100 leading-snug">{a}</p>
+                            {b && <p className="mt-3 text-base text-neutral-400 font-light leading-relaxed">{b}</p>}
+                        </li>
+                    ))}
+                </ol>
+                <p className="max-w-2xl text-xl md:text-2xl text-neutral-200 font-light leading-snug mb-24">Lo que no toqué fue el recorrido. La gente ya lo conocía y funcionaba.</p>
+                <h3 className="text-3xl md:text-4xl font-light tracking-tight mb-10">Los caminos que descarté</h3>
+                <Discarded />
+                <p className="mt-16 max-w-2xl text-base md:text-lg text-neutral-400 font-light leading-relaxed">De los dos quedó algo. Del primero, los números bien grandes. Del segundo, la gota en 3D.</p>
+            </Part>
 
-            {/* ===================== PESTAÑA: REBRANDING ===================== */}
-            {tab === 'rebranding' && (
-            /* --- BRAND EVOLUTION --- */
-            <motion.div
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-100px" }}
-                variants={fadeUp}
-                className="max-w-5xl w-full pb-32"
-            >
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
+            <Part id="moodboard" n={3} title="Moodboard" lead={<p>Fotos de trabajos hechos por los lavadores, la gota, la letra y los cuatro colores que ordenan todo. La idea es la de un auto recién lavado, de noche, con una luz encima.</p>}>
+                <Moodboard />
+            </Part>
 
-                    {/* Logo Showcase */}
-                    <div className="md:col-span-6 bg-neutral-200 rounded-3xl p-12 md:p-20 flex items-center justify-center shadow-inner aspect-[4/3] relative overflow-hidden group">
-                        {/* Grid sutil de fondo para darle toque técnico */}
-                        <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            <Part id="ui-kit" n={4} title="UI kit" lead={<p>Un solo juego de piezas para la landing, el cliente, el lavador y la administración. En claro y en oscuro.</p>}>
+                <UiKit />
+            </Part>
 
-                        <img
-                            src="/logo-gota.svg"
-                            alt="Gota - Rediseño Pedí tu lavado"
-                            className="w-full max-w-[280px] object-contain relative z-10 group-hover:scale-105 transition-transform duration-700"
-                        />
-                    </div>
+            <Part id="flujos" n={5} title="Diagramas de flujo" lead={<p>Tres recorridos: el que pide, el que lava y el que administra. La cuenta se pide recién al solicitar, y se paga cuando el lavador ya llegó y pasó el PIN.</p>}>
+                <Flows />
+            </Part>
 
-                    {/* Justificación Estratégica */}
-                    <div className="md:col-span-6 space-y-6">
-                        <span className="inline-block border border-neutral-700 text-neutral-400 text-[10px] tracking-[0.15em] uppercase px-3 py-1 rounded-full mb-2 font-medium">
-                            Propuesta de concepto
-                        </span>
-                        <h3 className="text-3xl md:text-4xl font-light tracking-tight text-neutral-200">
-                            Rebranding "Gota"
-                        </h3>
-                        <p className="text-base text-neutral-400 font-light leading-relaxed">
-                            Diseñé una propuesta de rebranding para Pedí tu lavado con el nombre "Gota". Es un concepto: no lo probé con usuarios.
-                        </p>
-                        <p className="text-base text-neutral-400 font-light leading-relaxed">
-                            Por ahora está en pausa, porque el dominio y los nombres de usuario en redes que necesitaría no están disponibles.
-                        </p>
-                    </div>
+            <Part id="pantallas" n={6} title="Todas las pantallas" lead={<><p>246 pantallas y estados unidos con flechas, incluidos los que casi nunca se muestran: cuando nadie toma el pedido, cuando una sección no carga o cuando el lavador cancela.</p><p>Diez son una propuesta y todavía no están en la app: llevan “(propuesta)” al lado del nombre. El Inicio del lavador con ON y OFF también es propuesta en las pantallas donde se ve de fondo.</p></>}>
+                <Board />
+            </Part>
 
-                </div>
-            </motion.div>
+            <Part id="antes-y-despues" n={7} title="Antes y después" lead={<p>La misma pantalla, con los mismos datos, en las dos identidades. Los datos son de ejemplo y el mapa nuevo sale del diseño.</p>}>
+                <BeforeAfter />
+            </Part>
 
-            )}
+            <Part id="identidad-nueva" n={8} title="La identidad nueva" lead={<p>Fondo gris claro, tarjetas negras con una luz azul y números enormes.</p>}>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-8 mb-16">
+                    {[
+                        ['Un protagonista por pantalla', 'El PIN, la hora, el precio.'],
+                        ['El azul es para actuar', 'El rosa es solo del lavador, así cada uno sabe de qué lado está.'],
+                        ['Lexend en toda la app', 'Fina en los títulos, pesada en los números.'],
+                        ['El logo no cambió', 'Sus cortes blancos son la línea de la calle.'],
+                    ].map(([a, b]) => (
+                        <li key={a}><h3 className="text-xl font-light text-neutral-100">{a}</h3><p className="mt-2 text-base text-neutral-400 font-light leading-relaxed">{b}</p></li>
+                    ))}
+                </ul>
+                <NewIdentity />
+            </Part>
 
             {/* --- FOOTER SIMPLIFICADO --- */}
             <div className="w-full max-w-7xl px-6 md:px-12 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] uppercase tracking-[0.2em] text-neutral-600 py-12 border-t border-neutral-900 z-10 relative">
@@ -709,4 +743,8 @@ export default function PediTuLavado() {
 
         </div>
     );
+}
+
+export default function PediTuLavado() {
+    return <ViewerProvider><Case /></ViewerProvider>;
 }
