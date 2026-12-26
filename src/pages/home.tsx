@@ -154,13 +154,13 @@ function FeaturedText() {
     );
 }
 
-// Escritorio: la captura entra a pantalla completa y el scroll la lleva a su lugar, destapando el texto
+// Escritorio: la captura entra entera y centrada, y el scroll la lleva a su lugar, destapando el texto
 function FeaturedScene() {
     const track = useRef<HTMLElement>(null);
     const pin = useRef<HTMLDivElement>(null);
     const slot = useRef<HTMLDivElement>(null);
     const p = usePinProgress(track, pin);
-    const [from, setFrom] = useState({ x: 0, y: 0, scale: 1 });
+    const [from, setFrom] = useState({ x: 0, scale: 1 });
 
     useLayoutEffect(() => {
         const measure = () => {
@@ -170,8 +170,8 @@ function FeaturedScene() {
             const unit = b.width / slot.current.offsetWidth || 1;
             setFrom({
                 x: (a.left + a.width / 2 - (b.left + b.width / 2)) / unit,
-                y: (a.top + a.height / 2 - (b.top + b.height / 2)) / unit,
-                scale: Math.max(a.width / b.width, a.height / b.height) * 1.03,
+                // Siempre se ve completa: nunca pasa del 60% del ancho ni del 70% del alto
+                scale: Math.max(1, Math.min((a.width * 0.6) / b.width, (a.height * 0.7) / b.height)),
             });
         };
         measure();
@@ -182,7 +182,6 @@ function FeaturedScene() {
 
     const t = useTransform(p, [0.12, 0.78], [0, 1], { ease: (v) => (v < 0.5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2) });
     const x = useTransform(t, (v) => from.x * (1 - v));
-    const y = useTransform(t, (v) => from.y * (1 - v));
     const scale = useTransform(t, (v) => 1 + (from.scale - 1) * (1 - v));
     const pointerEvents = useTransform(t, (v) => (v > 0.98 ? 'auto' : 'none'));
     const textOpacity = useTransform(p, [0.5, 0.78], [0, 1]);
@@ -193,14 +192,14 @@ function FeaturedScene() {
             id="destacado"
             ref={track}
             className="relative z-10 w-screen bg-[#0a0a0a]"
-            style={{ height: 'calc(var(--svh) * 2.6)' }}
+            style={{ height: 'calc(var(--svh) * 2.2)' }}
             onFocusCapture={() => { if (p.get() < 0.8 && track.current && pin.current) scrollToProgress(track.current, pin.current, 0.9); }}
         >
             <div ref={pin} className="sticky top-0 overflow-clip flex items-center" style={{ height: 'var(--svh)' }}>
                 <div className="w-full max-w-7xl mx-auto px-12 pt-20 grid grid-cols-12 gap-12 xl:gap-16 items-center">
                     <motion.div className="col-span-6" style={{ opacity: textOpacity, x: textX }}><FeaturedText /></motion.div>
                     <div ref={slot} className="col-span-6 relative z-10">
-                        <motion.div style={{ x, y, scale, pointerEvents }}><FeaturedImage /></motion.div>
+                        <motion.div style={{ x, scale, pointerEvents }}><FeaturedImage /></motion.div>
                     </div>
                 </div>
             </div>
@@ -253,7 +252,7 @@ function Hero({ onWork }: { onWork: () => void }) {
     const left = useTransform(p, [0, 0.9], ['0vw', '-16vw']);
     const right = useTransform(p, [0, 0.9], ['0vw', '16vw']);
     const fade = useTransform(p, [0, 0.45], [1, 0]);
-    const dim = useTransform(p, [0.3, 0.9], [1, 0.15]);
+    const dim = useTransform(p, [0.1, 0.42], [1, 0]);
 
     return (
         <div id="home" ref={track} className="relative w-screen" style={{ height: reduce ? 'var(--svh)' : 'calc(var(--svh) * 2)', marginBottom: reduce ? 0 : 'calc(var(--svh) * -1)' }}>
