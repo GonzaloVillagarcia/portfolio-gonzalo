@@ -195,6 +195,8 @@ function FeaturedScene() {
             style={{ height: 'calc(var(--svh) * 2.2)' }}
             onFocusCapture={() => { if (p.get() < 0.8 && track.current && pin.current) scrollToProgress(track.current, pin.current, 0.9); }}
         >
+            {/* "Work" llega acá: con la captura en su lugar y el texto ya visible (90% del recorrido de 1.2) */}
+            <div id="work" aria-hidden className="absolute left-0 w-px h-px" style={{ top: 'calc(var(--svh) * 1.08)' }} />
             <div ref={pin} className="sticky top-0 overflow-clip flex items-center" style={{ height: 'var(--svh)' }}>
                 <div className="w-full max-w-7xl mx-auto px-12 pt-20 grid grid-cols-12 gap-12 xl:gap-16 items-center">
                     <motion.div className="col-span-6" style={{ opacity: textOpacity, x: textX }}><FeaturedText /></motion.div>
@@ -211,6 +213,7 @@ function FeaturedScene() {
 function FeaturedStatic() {
     return (
         <section id="destacado" className="relative z-10 w-screen bg-[#0a0a0a] px-6 md:px-12 pt-16 pb-24 md:pb-32">
+            <div id="work" aria-hidden className="absolute top-0 left-0 w-px h-px scroll-mt-12" />
             <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
                 <Grow className="lg:order-2"><FeaturedImage /></Grow>
                 <div><FeaturedText /></div>
@@ -535,7 +538,7 @@ export default function Home() {
             {scenes ? <FeaturedScene /> : <FeaturedStatic />}
 
             {/* --- SELECTED WORK SECTION --- */}
-            <div id="work" className="max-w-7xl w-full scroll-mt-32 pt-12 pb-24 md:pb-32 relative z-10">
+            <div className="max-w-7xl w-full pt-12 pb-24 md:pb-32 relative z-10">
 
                 {/* BLOQUE 1: PRODUCTO / UX-UI */}
                 <SectionHeading eyebrow="01 — Selected Work" title="Producto /" accent="UX-UI." />
