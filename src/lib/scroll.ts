@@ -38,26 +38,37 @@ export function scrollToProgress(track: HTMLElement, pin: HTMLElement, p: number
     window.scrollTo({ top: window.scrollY + t.top + (t.height - pin.getBoundingClientRect().height) * p, behavior: 'instant' });
 }
 
-// Ir a otra parte de la página: se funde a oscuro, cambia de lugar y vuelve a aparecer,
-// en vez de pasar volando por todo lo que hay en el medio
-let traveling = false;
-export async function goToSection(id: string) {
+// Ir a otra parte de la página deslizándose despacio: arranca y frena suave, y tarda más cuanto más lejos queda.
+// Si la persona mueve la página mientras tanto, se detiene y le deja el control.
+let stopGlide = () => {};
+export function goToSection(id: string) {
     const el = document.getElementById(id);
-    if (!el || traveling) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.scrollIntoView({ behavior: 'instant' }); return; }
-    traveling = true;
-    const veil = document.createElement('div');
-    veil.setAttribute('aria-hidden', 'true');
-    veil.style.cssText = 'position:fixed;inset:0;z-index:30;background:#0a0a0a;opacity:0';
-    document.body.append(veil);
-    try {
-        await animate(veil, { opacity: 1 }, { duration: 0.45, ease: 'easeInOut' });
-        document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
-        await animate(veil, { opacity: 0 }, { duration: 0.8, ease: 'easeInOut', delay: 0.1 });
-    } finally {
-        veil.remove();
-        traveling = false;
-    }
+    if (!el) return;
+    stopGlide();
+    const arrive = () => el.scrollIntoView({ behavior: 'instant' });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { arrive(); return; }
+
+    const from = window.scrollY;
+    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    // Se recalcula en cada cuadro por si algo termina de cargar en el camino
+    const target = () => Math.min(el.getBoundingClientRect().top + window.scrollY - margin, document.documentElement.scrollHeight - window.innerHeight);
+    const screens = Math.abs(target() - from) / window.innerHeight;
+    if (screens < 0.01) return;
+
+    const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    const glide = animate(0, 1, {
+        duration: Math.min(4, 1.4 + screens * 0.32),
+        ease: [0.4, 0, 0.5, 1],
+        onUpdate: (v) => { if (el.isConnected) window.scrollTo({ top: from + (target() - from) * v, behavior: 'instant' }); else stopGlide(); },
+        onComplete: () => { stopGlide(); arrive(); },
+    });
+    stopGlide = () => {
+        stopGlide = () => {};
+        glide.stop();
+        events.forEach((e) => window.removeEventListener(e, stop));
+    };
+    const stop = () => stopGlide();
+    events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
 }
 
 function useMedia(query: string) {
