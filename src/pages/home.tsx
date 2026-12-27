@@ -526,7 +526,6 @@ export default function Home() {
                     <div className="flex gap-3 sm:gap-6 md:gap-10 text-[10px] md:text-xs tracking-[0.12em] sm:tracking-[0.2em] uppercase text-neutral-500 font-medium">
                         <button onClick={() => scrollToSection('work')} className="hidden min-[380px]:inline hover:text-neutral-50 transition-colors duration-300 outline-none">Work</button>
                         <button onClick={() => scrollToSection('about')} className="hidden sm:inline hover:text-neutral-50 transition-colors duration-300 outline-none">About</button>
-                        <Link to="/servicios" className="normal-case hover:text-neutral-50 transition-colors duration-300 outline-none">Servicios</Link>
                         <button onClick={() => scrollToSection('contact')} className="hover:text-neutral-50 transition-colors duration-300 outline-none">Contact</button>
                         <a href={CV_URL} download className="text-[#9FD592] hover:text-neutral-50 transition-colors duration-300 outline-none">CV</a>
                     </div>
