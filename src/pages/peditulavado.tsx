@@ -1,8 +1,9 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import OrderStory from '../components/ds/OrderStory';
+import { goToSection } from '../lib/scroll';
 import Board from '../components/ptl/Board';
 import { BeforeAfter, NewIdentity } from '../components/ptl/Gallery';
 import { useLexend } from '../components/ptl/lexend';
@@ -130,7 +131,7 @@ function DecisionRow({ index, title, children, screens, notes }: {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
             className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 border-t border-neutral-900 pt-14 md:pt-20"
         >
             <div className={screens ? 'lg:col-span-5 space-y-5' : 'lg:col-span-8 space-y-5'}>
@@ -218,7 +219,6 @@ function Flows() {
 
 function Case() {
     useLexend();
-    const reduce = useReducedMotion();
     const [params, setParams] = useSearchParams();
     const first = useRef(params.get('seccion'));
     const [active, setActive] = useState<string>('');
@@ -226,7 +226,7 @@ function Case() {
 
     const goTo = (id: string) => {
         setParams({ seccion: id }, { replace: true, preventScrollReset: true });
-        document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+        goToSection(id);
     };
 
     // Si se entra con ?seccion=..., la página abre en esa parte
@@ -252,7 +252,7 @@ function Case() {
 
     const fadeUp = {
         hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] as const } }
+        visible: { opacity: 1, y: 0, transition: { duration: 1.1, ease: [0.22, 1, 0.36, 1] as const } }
     };
 
     return (

@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { goToSection } from '../lib/scroll';
 import './servicios.css';
 
 const WA = `https://wa.me/5493513904389?text=${encodeURIComponent('Hola Gonzalo! Vi tus servicios y quiero contarte un proyecto.')}`;
@@ -34,8 +35,6 @@ const NAV = [
     { id: 'casos', label: 'Casos', hide: true },
     { id: 'contacto', label: 'Contacto', hide: false },
 ];
-
-const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
 const ROWS: { cls: string; words: [string, boolean][] }[] = [
     { cls: 'r1', words: [['Webs', false], ['Apps', true], ['Integraciones', false], ['UX/UI', true]] },
@@ -102,7 +101,7 @@ export default function Servicios() {
                             <button
                                 key={n.id}
                                 type="button"
-                                onClick={() => goTo(n.id)}
+                                onClick={() => goToSection(n.id)}
                                 className={[n.hide ? 'hide' : '', n.id === 'contacto' ? 'ct' : '', active === n.id ? 'on' : ''].join(' ').trim() || undefined}
                                 aria-current={active === n.id ? 'true' : undefined}
                             >

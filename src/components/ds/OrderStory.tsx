@@ -123,7 +123,7 @@ function Story() {
     const p = usePinProgress(track, pin);
     const color = useTransform(p, COLOR_STOPS, PHASES.flatMap((f) => [f.color, f.color]));
     return (
-        <section ref={track} aria-label="Un pedido de principio a fin" className="relative w-full max-w-7xl mb-24 md:mb-40" style={{ height: 'calc(var(--svh) * 5)' }}>
+        <section ref={track} aria-label="Un pedido de principio a fin" className="relative w-full max-w-7xl mb-24 md:mb-40" style={{ height: 'calc(var(--svh) * 7)' }}>
             <ol className="sr-only">{TEXTS.map((f) => <li key={f.title}>{f.title}. {f.text}</li>)}</ol>
             <div ref={pin} aria-hidden className="sticky top-0 pt-36 pb-8 flex flex-col justify-center lg:grid lg:grid-cols-[1.4fr_1fr] lg:items-center gap-6 lg:gap-16" style={{ height: 'var(--svh)' }}>
                 <svg viewBox="0 0 640 460" className="w-full min-h-0 max-h-[52vh] lg:max-h-none" style={{ maskImage: 'linear-gradient(to right, #000 90%, transparent)' }}>

@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform, useMotionValue, useReducedMotion, useSpring, AnimatePresence, type MotionValue } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { scrollToProgress, useDesktopScenes, usePinProgress } from '../lib/scroll';
+import { goToSection, scrollToProgress, useDesktopScenes, usePinProgress } from '../lib/scroll';
 
 const CONTACT_EMAIL = 'gonzaloevillagarcia@gmail.com';
 const CV_URL = '/cv-gonzalo-villagarcia.pdf';
@@ -192,11 +192,11 @@ function FeaturedScene() {
             id="destacado"
             ref={track}
             className="relative z-10 w-screen bg-[#0a0a0a]"
-            style={{ height: 'calc(var(--svh) * 2.2)' }}
+            style={{ height: 'calc(var(--svh) * 3.2)' }}
             onFocusCapture={() => { if (p.get() < 0.8 && track.current && pin.current) scrollToProgress(track.current, pin.current, 0.9); }}
         >
-            {/* "Work" llega acá: con la captura en su lugar y el texto ya visible (90% del recorrido de 1.2) */}
-            <div id="work" aria-hidden className="absolute left-0 w-px h-px" style={{ top: 'calc(var(--svh) * 1.08)' }} />
+            {/* "Work" llega acá: con la captura en su lugar y el texto ya visible (90% del recorrido de 2.2) */}
+            <div id="work" aria-hidden className="absolute left-0 w-px h-px" style={{ top: 'calc(var(--svh) * 1.98)' }} />
             <div ref={pin} className="sticky top-0 overflow-clip flex items-center" style={{ height: 'var(--svh)' }}>
                 <div className="w-full max-w-7xl mx-auto px-12 pt-20 grid grid-cols-12 gap-12 xl:gap-16 items-center">
                     <motion.div className="col-span-6" style={{ opacity: textOpacity, x: textX }}><FeaturedText /></motion.div>
@@ -254,11 +254,11 @@ function Hero({ onWork }: { onWork: () => void }) {
     const p = usePinProgress(track, pin);
     const left = useTransform(p, [0, 0.9], ['0vw', '-16vw']);
     const right = useTransform(p, [0, 0.9], ['0vw', '16vw']);
-    const fade = useTransform(p, [0, 0.45], [1, 0]);
-    const dim = useTransform(p, [0.1, 0.42], [1, 0]);
+    const fade = useTransform(p, [0, 0.55], [1, 0]);
+    const dim = useTransform(p, [0.1, 0.55], [1, 0]);
 
     return (
-        <div id="home" ref={track} className="relative w-screen" style={{ height: reduce ? 'var(--svh)' : 'calc(var(--svh) * 2)', marginBottom: reduce ? 0 : 'calc(var(--svh) * -1)' }}>
+        <div id="home" ref={track} className="relative w-screen" style={{ height: reduce ? 'var(--svh)' : 'calc(var(--svh) * 2.5)', marginBottom: reduce ? 0 : 'calc(var(--svh) * -1)' }}>
             <div ref={pin} className="sticky top-0 overflow-clip flex items-center px-6 md:px-12 lg:px-24" style={{ height: 'var(--svh)' }}>
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#9FD592]/5 rounded-full blur-[150px] pointer-events-none"></div>
                 <div className="w-full max-w-6xl mx-auto pt-20 relative">
@@ -317,6 +317,7 @@ function SectionHeading({ eyebrow, title, accent }: { eyebrow: string; title: st
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
             className="mb-12 md:mb-16"
         >
             <span className="block text-neutral-500 text-xs tracking-[0.2em] uppercase font-medium mb-4">{eyebrow}</span>
@@ -416,7 +417,7 @@ function BrandCard({ project, index }: { project: BrandProject; index: number })
                 initial={{ y: 20 }}
                 whileInView={{ y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
-                transition={{ delay: (index % 3) * 0.1, duration: 0.6 }}
+                transition={{ delay: (index % 3) * 0.1, duration: 1, ease: [0.22, 1, 0.36, 1] }}
                 className={`group relative aspect-[4/5] rounded-2xl overflow-hidden cursor-pointer border shadow-[0_0_40px_rgba(0,0,0,0.4)] ${project.cardClassName ?? 'bg-neutral-900 border-neutral-800/50'}`}
             >
                 <ParallaxImage src={project.img} alt={project.alt} className={project.imgPosition} />
@@ -458,7 +459,7 @@ function BrandGallery() {
     }, []);
 
     return (
-        <div ref={track} className="relative w-screen left-1/2 -translate-x-1/2" style={{ height: `calc(var(--svh) + ${distance}px)` }}>
+        <div ref={track} className="relative w-screen left-1/2 -translate-x-1/2" style={{ height: `calc(var(--svh) + ${distance * 1.6}px)` }}>
             <div ref={pin} className="sticky top-0 overflow-clip flex flex-col justify-center pt-20" style={{ height: 'var(--svh)' }}>
                 <div className="w-full max-w-7xl mx-auto px-12"><SectionHeading eyebrow="02 — Identidad visual" title="Branding &" accent="Gráfico." /></div>
                 <motion.div ref={row} className="flex gap-8 w-max" style={{ x, paddingInline: 'calc(max(0px, (100vw - 80rem) / 2) + 3rem)' }}>
@@ -491,18 +492,11 @@ export default function Home() {
     const yImage = useTransform(scrollYProgress, [0, 1], [0, -150]);
     const yText = useTransform(scrollYProgress, [0, 1], [0, 100]);
 
-    const scrollToSection = (id: string) => {
-        const element = document.getElementById(id);
-        if (element) {
-            element.scrollIntoView({ behavior: 'smooth' });
-        }
-    };
-
     // Llegando desde otra página con /#work o /#about
     const { hash } = useLocation();
     useEffect(() => {
         if (!hash) return;
-        const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 150);
+        const t = setTimeout(() => goToSection(hash.slice(1)), 150);
         return () => clearTimeout(t);
     }, [hash]);
 
@@ -518,22 +512,22 @@ export default function Home() {
             <nav className="fixed top-0 left-0 w-full z-50 bg-[#0a0a0a]/80 backdrop-blur-md border-b border-neutral-900/50">
                 <div className="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center gap-4 h-20">
                     <span
-                        onClick={() => scrollToSection('home')}
+                        onClick={() => goToSection('home')}
                         className="text-neutral-200 font-light tracking-[0.08em] sm:tracking-[0.15em] text-[10px] sm:text-xs whitespace-nowrap cursor-pointer hover:opacity-70 transition-opacity uppercase"
                     >
                         Gonzalo E. Villagarcía
                     </span>
                     <div className="flex gap-3 sm:gap-6 md:gap-10 text-[10px] md:text-xs tracking-[0.12em] sm:tracking-[0.2em] uppercase text-neutral-500 font-medium">
-                        <button onClick={() => scrollToSection('work')} className="hidden min-[380px]:inline hover:text-neutral-50 transition-colors duration-300 outline-none">Work</button>
-                        <button onClick={() => scrollToSection('about')} className="hidden sm:inline hover:text-neutral-50 transition-colors duration-300 outline-none">About</button>
-                        <button onClick={() => scrollToSection('contact')} className="hover:text-neutral-50 transition-colors duration-300 outline-none">Contact</button>
+                        <button onClick={() => goToSection('work')} className="hidden min-[380px]:inline hover:text-neutral-50 transition-colors duration-300 outline-none">Work</button>
+                        <button onClick={() => goToSection('about')} className="hidden sm:inline hover:text-neutral-50 transition-colors duration-300 outline-none">About</button>
+                        <button onClick={() => goToSection('contact')} className="hover:text-neutral-50 transition-colors duration-300 outline-none">Contact</button>
                         <a href={CV_URL} download className="text-[#9FD592] hover:text-neutral-50 transition-colors duration-300 outline-none">CV</a>
                     </div>
                 </div>
             </nav>
 
             {/* --- PORTADA Y PROYECTO DESTACADO --- */}
-            <Hero onWork={() => scrollToSection('work')} />
+            <Hero onWork={() => goToSection('work')} />
             {scenes ? <FeaturedScene /> : <FeaturedStatic />}
 
             {/* --- SELECTED WORK SECTION --- */}
@@ -551,7 +545,7 @@ export default function Home() {
                             initial={{ y: 20 }}
                             whileInView={{ y: 0 }}
                             viewport={{ once: true, margin: "-50px" }}
-                            transition={{ delay: 0.1, duration: 0.6 }}
+                            transition={{ delay: 0.1, duration: 1, ease: [0.22, 1, 0.36, 1] }}
                             className="group relative aspect-[4/5] bg-[#0a0a0a] border border-neutral-800/50 rounded-2xl overflow-hidden cursor-pointer shadow-[0_0_40px_rgba(0,0,0,0.4)]"
                         >
                             <ParallaxImage src="/web/vertex-cover.webp" alt="Vertex, plataforma de torneos de pádel" />
@@ -574,7 +568,7 @@ export default function Home() {
                             initial={{ y: 20 }}
                             whileInView={{ y: 0 }}
                             viewport={{ once: true, margin: "-50px" }}
-                            transition={{ delay: 0.1, duration: 0.6 }}
+                            transition={{ delay: 0.1, duration: 1, ease: [0.22, 1, 0.36, 1] }}
                             className="group relative aspect-[4/5] bg-[#0a0a0a] border border-neutral-800/50 rounded-2xl overflow-hidden cursor-pointer shadow-[0_0_40px_rgba(0,0,0,0.4)]"
                         >
                             <ParallaxImage src="/web/zygmamobile.webp" alt="Zygma Empresa Constructora" />
@@ -597,7 +591,7 @@ export default function Home() {
                             initial={{ y: 20 }}
                             whileInView={{ y: 0 }}
                             viewport={{ once: true, margin: "-50px" }}
-                            transition={{ delay: 0.2, duration: 0.6 }}
+                            transition={{ delay: 0.2, duration: 1, ease: [0.22, 1, 0.36, 1] }}
                             className="group relative aspect-[4/5] bg-[#0a0a0a] border border-neutral-800/50 rounded-2xl overflow-hidden cursor-pointer shadow-[0_0_40px_rgba(0,0,0,0.4)]"
                         >
                             <ParallaxImage src="/web/login.webp" alt="Museo 3D Web Experience" />

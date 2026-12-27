@@ -27,5 +27,5 @@ body {
 
 /* Entrada del título de la portada */
 @keyframes hero-rise { from { transform: translateY(110%); } }
-.hero-rise { animation: hero-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.hero-rise { animation: hero-rise 1.3s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 @media (prefers-reduced-motion: reduce) { .hero-rise { animation: none; } }

@@ -7,7 +7,7 @@ const OUT = [0.16, 1, 0.3, 1] as const;
 export function Rise({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
     const reduce = useReducedMotion();
     return (
-        <motion.div className={className} initial={reduce ? false : { y: 28 }} whileInView={{ y: 0 }} viewport={{ once: true, margin: '0px 0px -40px 0px' }} transition={{ duration: 0.7, ease: OUT, delay }}>
+        <motion.div className={className} initial={reduce ? false : { y: 28 }} whileInView={{ y: 0 }} viewport={{ once: true, margin: '0px 0px -40px 0px' }} transition={{ duration: 1, ease: OUT, delay }}>
             {children}
         </motion.div>
     );
